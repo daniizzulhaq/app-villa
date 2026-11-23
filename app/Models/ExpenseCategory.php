@@ -8,6 +8,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ExpenseCategory extends Model
 {
+    public const RECURRING_NAMES = [
+        'Housekeeping & Cleaning',
+        'Gaji Staff',
+        'Perawatan Kolam',
+        'Perawatan Taman',
+        'Iuran Banjar',
+        'Trash Fee',
+        'Tax',
+    ];
+
     protected $fillable = ['name', 'icon', 'is_default', 'is_active', 'sort_order'];
 
     protected function casts(): array

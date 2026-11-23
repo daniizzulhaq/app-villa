@@ -57,6 +57,55 @@ class RecurringExpenseTest extends TestCase
         $this->assertSame(1, Expense::count());
     }
 
+    public function test_recurring_form_only_offers_the_seven_requested_categories(): void
+    {
+        $this->actingAs($this->makeUser(UserRole::Master));
+        $expected = ExpenseCategory::whereIn('name', [
+            'Housekeeping & Cleaning', 'Gaji Staff', 'Perawatan Kolam', 'Perawatan Taman',
+            'Iuran Banjar', 'Trash Fee', 'Tax',
+        ])->pluck('id')->sort()->values()->all();
+        $this->assertCount(7, $expected);
+        $this->get(route('recurring-expenses.create'))->assertOk()
+            ->assertViewHas('categories', fn ($categories) => $categories->keys()->sort()->values()->all() === $expected);
+
+        $this->post(route('recurring-expenses.store'), $this->payload())->assertSessionHasNoErrors();
+        $this->get(route('recurring-expenses.edit', RecurringExpense::firstOrFail()))->assertOk()
+            ->assertViewHas('categories', fn ($categories) => $categories->keys()->sort()->values()->all() === $expected);
+    }
+
+    public function test_trash_fee_and_tax_can_be_saved_as_recurring_expenses(): void
+    {
+        $this->actingAs($this->makeUser(UserRole::Master));
+        foreach (['Trash Fee', 'Tax'] as $name) {
+            $category = ExpenseCategory::where('name', $name)->firstOrFail();
+            $this->post(route('recurring-expenses.store'), $this->payload([
+                'category_id' => $category->id, 'description' => $name,
+            ]))->assertSessionHasNoErrors()->assertRedirect(route('recurring-expenses.index'));
+            $this->assertDatabaseHas('expenses', ['category_id' => $category->id, 'description' => $name]);
+        }
+    }
+
+    public function test_recurring_categories_reject_other_and_inactive_categories_on_create_and_update(): void
+    {
+        $this->actingAs($this->makeUser(UserRole::Master));
+        $payload = $this->payload();
+        $this->post(route('recurring-expenses.store'), $payload)->assertSessionHasNoErrors();
+        $rule = RecurringExpense::firstOrFail();
+        $tax = ExpenseCategory::where('name', 'Tax')->firstOrFail();
+        $tax->update(['is_active' => false]);
+        $custom = ExpenseCategory::create(['name' => 'Custom expense', 'is_active' => true]);
+
+        foreach ([ExpenseCategory::where('name', 'Listrik')->value('id'), $tax->id, $custom->id] as $categoryId) {
+            $invalid = array_replace($payload, ['category_id' => $categoryId]);
+            $this->post(route('recurring-expenses.store'), $invalid)->assertSessionHasErrors('category_id');
+            $this->put(route('recurring-expenses.update', $rule), $invalid)->assertSessionHasErrors('category_id');
+        }
+        $this->assertSame(1, RecurringExpense::count());
+        $this->assertSame($payload['category_id'], $rule->fresh()->category_id);
+        $this->get(route('recurring-expenses.create'))->assertOk()
+            ->assertViewHas('categories', fn ($categories) => ! $categories->has($tax->id));
+    }
+
     public function test_overtime_and_notes_only_change_one_transaction_and_total_is_computed_on_server(): void
     {
         $this->actingAs($this->makeUser(UserRole::Master));

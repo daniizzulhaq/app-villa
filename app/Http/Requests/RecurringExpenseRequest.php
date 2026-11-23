@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\PaymentMethod;
+use App\Models\ExpenseCategory;
 use App\Models\RecurringExpense;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -31,7 +32,8 @@ class RecurringExpenseRequest extends FormRequest
 
         return [
             'villa_id' => ['required', 'integer', Rule::exists('villas', 'id')->whereNull('deleted_at')->where('is_active', true)],
-            'category_id' => ['required', 'integer', Rule::exists('expense_categories', 'id')->where('is_active', true)],
+            'category_id' => ['required', 'integer', Rule::exists('expense_categories', 'id')
+                ->where('is_active', true)->whereIn('name', ExpenseCategory::RECURRING_NAMES)],
             'description' => ['required', 'string', 'max:255'],
             'amount' => ['required', 'numeric', 'min:1', 'max:9999999999999'],
             'vendor' => ['nullable', 'string', 'max:150'],

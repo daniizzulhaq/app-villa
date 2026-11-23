@@ -127,7 +127,8 @@ class RecurringExpenseController extends Controller
         return [
             'rule' => $rule,
             'villas' => Villa::accessibleBy($request->user())->active()->orderBy('name')->pluck('name', 'id'),
-            'categories' => ExpenseCategory::active()->get()->pluck('name', 'id')->map(fn ($name) => __($name)),
+            'categories' => ExpenseCategory::active()->whereIn('name', ExpenseCategory::RECURRING_NAMES)
+                ->get()->pluck('name', 'id')->map(fn ($name) => __($name)),
             'methods' => PaymentMethod::options(),
         ];
     }

@@ -2,6 +2,8 @@
 
 Master dan Manager membuka **Keuangan → Pengeluaran Rutin** atau tombol pada halaman Pengeluaran. Akses Manager mengikuti wilayah villa.
 
+Kategori pengeluaran rutin dibatasi ke Housekeeping & Cleaning, Staff Salaries (Gaji Staff), Pool Maintenance (Perawatan Kolam), Garden Maintenance (Perawatan Taman), Banjar Fee (Iuran Banjar), Trash Fee, dan Tax.
+
 Isi villa, kategori, nama pengeluaran, nominal pokok, tanggal 1–31, bulan mulai, bulan berakhir opsional, status, penerima, metode bayar, dan catatan. Tax menggunakan nominal tetap. Jadwal aktif yang sudah jatuh tempo langsung dibuat saat disimpan. Tanggal 29–31 disesuaikan ke hari terakhir bulan pendek, mengikuti zona waktu villa.
 
 Transaksi otomatis berstatus Valid dan langsung masuk ke perhitungan laporan. Ini merupakan pencatatan pengeluaran, bukan transfer dana atau bukti bahwa pembayaran sudah dilakukan.

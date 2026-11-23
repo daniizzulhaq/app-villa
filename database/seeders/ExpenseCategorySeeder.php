@@ -7,7 +7,7 @@ use Illuminate\Database\Seeder;
 
 class ExpenseCategorySeeder extends Seeder
 {
-    /** 16 kategori bawaan. Kategori custom ditambahkan Manager lewat Pengaturan. */
+    /** Kategori bawaan. Kategori custom ditambahkan Manager lewat Pengaturan. */
     public const DEFAULTS = [
         ['Housekeeping & Cleaning', 'bi-stars'],
         ['Gaji Staff', 'bi-person-badge'],
@@ -25,6 +25,8 @@ class ExpenseCategorySeeder extends Seeder
         ['Marketing', 'bi-megaphone'],
         ['Peralatan Villa', 'bi-lamp'],
         ['Lainnya', 'bi-three-dots'],
+        ['Trash Fee', 'bi-trash'],
+        ['Tax', 'bi-receipt'],
     ];
 
     public function run(): void
