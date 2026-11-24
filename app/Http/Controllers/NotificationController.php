@@ -21,7 +21,7 @@ class NotificationController extends Controller
         return view('notifications.index', [
             'category' => $category,
             'unreadCounts' => $unreadCounts,
-            'notifications' => $category->notifications($request->user())->paginate(20)->withQueryString(),
+            'notifications' => $category->notifications($request->user())->paginate(50)->withQueryString(),
         ]);
     }
 

@@ -37,7 +37,7 @@ class UserController extends Controller
             ->when(($filters['status'] ?? null) === 'active', fn ($q) => $q->where('is_active', true))
             ->when(($filters['status'] ?? null) === 'inactive', fn ($q) => $q->where('is_active', false))
             ->orderByDesc('is_active')->orderBy('name')
-            ->paginate(15)->withQueryString();
+            ->paginate(50)->withQueryString();
 
         // Hitungan per tab role
         $counts = ['all' => User::query()->tap(fn ($q) => $this->scopeManageable($q, $actor))->count()];

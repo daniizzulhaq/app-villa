@@ -28,7 +28,7 @@ class ReviewController extends Controller
             ->when($villaId, fn ($q) => $q->where('villa_id', $villaId))
             ->with(['villa:id,name', 'category:id,name,icon', 'creator:id,name', 'receipts'])
             ->orderBy('created_at')
-            ->paginate(30)->withQueryString();
+            ->paginate(50)->withQueryString();
 
         $recent = Expense::query()->tap(fn ($q) => $user->restrictToVillas($q))->whereIn('status', [ExpenseStatus::Valid->value, ExpenseStatus::Returned->value])
             ->whereNotNull('checked_at')->with(['villa:id,name', 'checker:id,name'])

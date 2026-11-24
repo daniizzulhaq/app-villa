@@ -63,7 +63,7 @@ class AuditController extends Controller
             ->when($f['user'] ?? null, fn ($q, $u) => $q->where('user_id', $u)->where('user_type', User::class))
             ->when($f['from'] ?? null, fn ($q, $d) => $q->whereDate('created_at', '>=', $d))
             ->when($f['to'] ?? null, fn ($q, $d) => $q->whereDate('created_at', '<=', $d))
-            ->latest()->paginate(30)->withQueryString();
+            ->latest()->paginate(50)->withQueryString();
 
         return view('audits.index', [
             'audits' => $audits,

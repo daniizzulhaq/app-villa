@@ -62,7 +62,7 @@ class ExpenseController extends Controller
         $total = (clone $query)->sum('amount');
         $expenses = $query->with(['villa:id,name', 'category:id,name,icon', 'creator:id,name', 'receipts:id,expense_id'])
             ->orderByDesc('expense_date')->orderByDesc('id')
-            ->paginate(25)->withQueryString();
+            ->paginate(50)->withQueryString();
 
         return view('expenses.index', [
             'expenses' => $expenses,

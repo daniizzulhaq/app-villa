@@ -75,7 +75,7 @@ document.addEventListener('submit', async (e) => {
         const ok = await Alpine.store('confirm').ask({
             title: form.dataset.confirm,
             text: form.dataset.confirmText || '',
-            button: form.dataset.confirmButton || 'Ya, lanjutkan',
+            button: form.dataset.confirmButton || t('Ya, lanjutkan'),
             danger: form.hasAttribute('data-confirm-danger'),
         });
         if (ok) {

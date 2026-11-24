@@ -25,7 +25,7 @@ class RecurringExpenseController extends Controller
     {
         $this->authorize('viewAny', RecurringExpense::class);
         $rules = $request->user()->restrictToVillas(RecurringExpense::query())
-            ->with(['villa', 'category'])->latest()->paginate(25);
+            ->with(['villa', 'category'])->latest()->paginate(50)->withQueryString();
         $lockedPeriods = MonthlyReport::whereIn('villa_id', $rules->pluck('villa_id'))
             ->where('status', ReportStatus::Final->value)
             ->get(['villa_id', 'year', 'month'])

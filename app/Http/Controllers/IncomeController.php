@@ -49,7 +49,7 @@ class IncomeController extends Controller
                 ->where('booking_ref', 'like', "%{$s}%")->orWhere('notes', 'like', "%{$s}%")
                 ->orWhereHas('booking', fn ($b) => $b->where('guest_name', 'like', "%{$s}%"))))
             ->orderByDesc('payment_date')->orderByDesc('id')
-            ->paginate(25)->withQueryString();
+            ->paginate(50)->withQueryString();
 
         return view('incomes.index', [
             'incomes' => $incomes,

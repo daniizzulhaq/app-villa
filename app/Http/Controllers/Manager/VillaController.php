@@ -39,7 +39,7 @@ class VillaController extends Controller
             ->when(($filters['status'] ?? null) === 'inactive', fn ($q) => $q->where('is_active', false))
             ->when($filters['owner'] ?? null, fn ($q, $id) => $q->where('owner_id', $id))
             ->orderByDesc('is_active')->orderBy('name')
-            ->paginate(12)->withQueryString();
+            ->paginate(50)->withQueryString();
 
         $owners = User::role(UserRole::Owner->value)->orderBy('name')->pluck('name', 'id');
 

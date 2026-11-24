@@ -48,7 +48,7 @@ class BookingController extends Controller
                 ->where('guest_name', 'like', "%{$s}%")->orWhere('booking_ref', 'like', "%{$s}%")))
             ->orderByRaw("status = 'needs_completion' desc")
             ->orderByDesc('check_in')
-            ->paginate(20)->withQueryString();
+            ->paginate(50)->withQueryString();
 
         $needsCompletion = Booking::whereIn('villa_id', Villa::accessibleBy($user)->select('id'))
             ->where('status', BookingStatus::NeedsCompletion->value)->count();

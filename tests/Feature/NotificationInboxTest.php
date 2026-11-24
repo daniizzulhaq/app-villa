@@ -57,7 +57,7 @@ class NotificationInboxTest extends TestCase
     public function test_receipt_list_and_pagination_keep_the_category(): void
     {
         $user = $this->makeUser(UserRole::Master);
-        for ($i = 0; $i < 21; $i++) {
+        for ($i = 0; $i < 51; $i++) {
             $this->notification($user, ExpenseSubmittedNotification::class, 'Receipt '.$i);
         }
         $this->notification($user, BookingSyncedNotification::class, 'General booking');
@@ -65,10 +65,10 @@ class NotificationInboxTest extends TestCase
         $response = $this->actingAs($user)->get(route('notifications.index', ['category' => 'receipt']))
             ->assertOk()->assertViewHas('category', NotificationCategory::Receipt);
         $notifications = $response->viewData('notifications');
-        $this->assertSame(21, $notifications->total());
-        $this->assertCount(20, $notifications->items());
+        $this->assertSame(51, $notifications->total());
+        $this->assertCount(50, $notifications->items());
         $this->assertStringContainsString('category=receipt', $notifications->nextPageUrl());
-        $this->assertSame(['general' => 1, 'receipt' => 21], $response->viewData('unreadCounts'));
+        $this->assertSame(['general' => 1, 'receipt' => 51], $response->viewData('unreadCounts'));
         $this->actingAs($user)->get($notifications->nextPageUrl())->assertOk()
             ->assertViewHas('notifications', fn ($list) => $list->count() === 1 && $list->first()->type === ExpenseSubmittedNotification::class);
         $this->actingAs($user)->get(route('notifications.index'))->assertOk()

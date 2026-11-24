@@ -25,7 +25,7 @@ class ActivityController extends Controller
             ->when($status, fn ($q) => $q->where('status', $status))
             ->orderByRaw("FIELD(status, 'returned', 'pending', 'valid')")
             ->orderByDesc('expense_date')->orderByDesc('id')
-            ->paginate(20)->withQueryString();
+            ->paginate(50)->withQueryString();
 
         return view('staff.activity', [
             'expenses' => $expenses,
