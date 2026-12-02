@@ -1441,5 +1441,17 @@
     "Page :page of :pages": "Page :page sur :pages",
     "No activity in this period.": "Aucune transaction sur cette période.",
     "Income and expenses are shown in Indonesian Rupiah (IDR).": "Les revenus et dépenses sont indiqués en roupies indonésiennes (IDR).",
-    "Pengeluaran hanya yang berstatus Valid.": "Seules les dépenses validées sont incluses."
+    "Pengeluaran hanya yang berstatus Valid.": "Seules les dépenses validées sont incluses.",
+    ":count malam": "{1} :count nuit|[0,*] :count nuits",
+    ":count tamu": "{1} :count voyageur|[0,*] :count voyageurs",
+    ":count orang": "{1} :count personne|[0,*] :count personnes",
+    ":count hasil": "{1} :count résultat|[0,*] :count résultats",
+    ":percent% dari periode sebelumnya": ":percent% par rapport à la période précédente",
+    "tanggal check-in": "date d’arrivée",
+    "tanggal check-out": "date de départ",
+    "Akun :name diperbarui.": "Compte :name mis à jour.",
+    ":count dibatalkan": ":count annulées",
+    "Sinkron :platform untuk :villa:": "Synchronisation :platform pour :villa :",
+    "Salam, PropertyMe": "Cordialement, PropertyMe",
+    "Contoh baris — hapus sebelum import": "Ligne exemple — à supprimer avant importation"
 }

@@ -106,8 +106,8 @@
                             <td data-label="iCal">
                                 <div class="d-flex gap-2 align-items-center">
                                     @forelse ($v->channels as $c)
-                                        <span class="d-inline-flex align-items-center gap-1 fs-sm" title="{{ $c->platform->name }}">
-                                            <span class="pm-platform-dot" style="background: {{ $c->platform->color }}" aria-hidden="true"></span>{{ $c->platform->name }}
+                                        <span class="d-inline-flex align-items-center gap-1 fs-sm" title="{{ __($c->platform->name) }}">
+                                            <span class="pm-platform-dot" style="background: {{ $c->platform->color }}" aria-hidden="true"></span>{{ __($c->platform->name) }}
                                         </span>
                                     @empty
                                         <span class="text-muted fs-sm">—</span>

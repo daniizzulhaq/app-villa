@@ -1438,5 +1438,17 @@
     "Notification categories": "Kategori notifikasi",
     "No receipt notifications yet.": "Belum ada notifikasi Receipt.",
     "New receipts, resubmissions, and returned receipts appear here.": "Nota baru, nota yang dikirim ulang, dan nota yang dikembalikan muncul di sini.",
-    "Booking updates, schedules, and finalized reports appear here.": "Informasi reservasi, jadwal, dan laporan Final muncul di sini."
+    "Booking updates, schedules, and finalized reports appear here.": "Informasi reservasi, jadwal, dan laporan Final muncul di sini.",
+    ":count malam": ":count malam",
+    ":count tamu": ":count tamu",
+    ":count orang": ":count orang",
+    ":count hasil": ":count hasil",
+    ":percent% dari periode sebelumnya": ":percent% dari periode sebelumnya",
+    "tanggal check-in": "tanggal check-in",
+    "tanggal check-out": "tanggal check-out",
+    "Akun :name diperbarui.": "Akun :name diperbarui.",
+    ":count dibatalkan": ":count dibatalkan",
+    "Sinkron :platform untuk :villa:": "Sinkron :platform untuk :villa:",
+    "Salam, PropertyMe": "Salam, PropertyMe",
+    "Contoh baris — hapus sebelum import": "Contoh baris — hapus sebelum import"
 }

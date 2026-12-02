@@ -42,7 +42,7 @@ class BookingService
                 'check_in' => sprintf(
                     __('Tanggal bentrok dengan reservasi %s (%s) %s – %s. Pilih tanggal lain.'),
                     $clash->guest_name ?: ($clash->booking_ref ?: '#'.$clash->id),
-                    $clash->platform?->name,
+                    $clash->platform ? __($clash->platform->name) : '',
                     $clash->check_in->translatedFormat('d M'),
                     $clash->check_out->translatedFormat('d M Y'),
                 ),

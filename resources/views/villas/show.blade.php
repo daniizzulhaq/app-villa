@@ -101,7 +101,7 @@
 
         <div class="col-lg-4 d-grid gap-3 align-content-start">
             {{-- Staff --}}
-            <x-ui.card :title="__('Staff bertugas')" :subtitle="$villa->staff->count().' orang'">
+            <x-ui.card :title="__('Staff bertugas')" :subtitle="trans_choice(':count orang', $villa->staff->count())">
                 <x-slot:actions>
                     <a href="{{ route('villas.edit', $villa) }}#staff" class="btn btn-sm btn-light">{{ __('Atur') }}</a>
                 </x-slot:actions>
@@ -148,7 +148,7 @@
                     <div class="py-2 @unless($loop->last) border-bottom @endunless">
                         <div class="d-flex align-items-center gap-2 mb-1">
                             <span class="pm-platform-dot" style="background: {{ $c->platform->color }}" aria-hidden="true"></span>
-                            <span class="fw-semibold text-ink">{{ $c->platform->name }}</span>
+                            <span class="fw-semibold text-ink">{{ __($c->platform->name) }}</span>
                             @if ($c->last_error)
                                 <x-ui.badge variant="danger" class="ms-auto">{{ __('Error') }}</x-ui.badge>
                             @elseif ($c->last_success_at)

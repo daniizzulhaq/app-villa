@@ -153,9 +153,11 @@ class ReportController extends Controller
 
     private function fileName(array $data, string $ext): string
     {
-        $who = $data['villa'] ? Str::slug($data['villa']->name) : 'semua-villa';
+        $who = $data['villa'] ? Str::slug($data['villa']->name) : Str::slug(__('Semua villa'));
         $period = $data['type'] === 'annual' ? $data['from']->format('Y') : $data['from']->format('Y-m');
 
-        return "laporan-{$who}-{$period}.{$ext}";
+        $label = Str::slug(__('Laporan'));
+
+        return "{$label}-{$who}-{$period}.{$ext}";
     }
 }

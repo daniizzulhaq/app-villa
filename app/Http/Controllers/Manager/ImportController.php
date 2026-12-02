@@ -86,13 +86,15 @@ class ImportController extends Controller
     public function template(): BinaryFileResponse
     {
         $this->authorize('import', Income::class);
-        $villa = Villa::active()->accessibleBy(auth()->user())->orderBy('name')->value('name') ?? 'Nama Villa';
+        $villa = Villa::active()->accessibleBy(auth()->user())->orderBy('name')->value('name') ?? __('Nama villa');
 
-        return Excel::download(new Sheet('Template', [
-            'villa', 'platform', 'kode_booking', 'tanggal_bayar', 'gross', 'komisi', 'potongan_lain', 'sudah_net', 'nama_tamu', 'catatan',
-        ], [
-            [$villa, 'Airbnb', 'HMABC12345', today()->format('Y-m-d'), 8000000, 1200000, 0, 'tidak', 'John Smith', 'Contoh baris — hapus sebelum import'],
-            [$villa, 'Booking.com', '4012345678', today()->format('Y-m-d'), 6500000, 975000, 50000, 'tidak', 'Ayu', ''],
+        $headings = app()->isLocale('id')
+            ? ['villa', 'platform', 'kode_booking', 'tanggal_bayar', 'gross', 'komisi', 'potongan_lain', 'sudah_net', 'nama_tamu', 'catatan']
+            : ['villa', 'platform', 'booking_ref', 'payment_date', 'gross', 'platform_fee', 'other_deduction', 'is_net', 'guest_name', 'notes'];
+
+        return Excel::download(new Sheet('Template', $headings, [
+            [$villa, 'Airbnb', 'HMABC12345', today()->format('Y-m-d'), 8000000, 1200000, 0, __('Tidak'), 'John Smith', __('Contoh baris — hapus sebelum import')],
+            [$villa, 'Booking.com', '4012345678', today()->format('Y-m-d'), 6500000, 975000, 50000, __('Tidak'), 'Ayu', ''],
         ]), 'template-import-payout-propertyme.xlsx');
     }
 }

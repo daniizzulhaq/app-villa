@@ -118,7 +118,7 @@ class UserController extends Controller
             $this->syncRegions($user, UserRole::from($data['role']), $data['region_ids'] ?? [], request()->user());
         });
 
-        return redirect()->route('users.index')->with('success', "Akun {$user->name} diperbarui.");
+        return redirect()->route('users.index')->with('success', __('Akun :name diperbarui.', ['name' => $user->name]));
     }
 
     public function toggleActive(User $user): RedirectResponse

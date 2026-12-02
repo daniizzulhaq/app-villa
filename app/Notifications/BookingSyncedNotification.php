@@ -22,7 +22,7 @@ class BookingSyncedNotification extends AppNotification
             $parts[] = __(':count reservasi baru', ['count' => count($this->createdIds)]);
         }
         if ($this->cancelledIds) {
-            $parts[] = count($this->cancelledIds).' dibatalkan';
+            $parts[] = __(':count dibatalkan', ['count' => count($this->cancelledIds)]);
         }
 
         return ucfirst(implode(', ', $parts)).' — '.$this->villa->name;
@@ -30,7 +30,7 @@ class BookingSyncedNotification extends AppNotification
 
     protected function body(): string
     {
-        $txt = "Sinkron {$this->platform->name} untuk {$this->villa->name}: ";
+        $txt = __('Sinkron :platform untuk :villa:', ['platform' => __($this->platform->name), 'villa' => $this->villa->name]).' ';
         $txt .= $this->createdIds ? __(':count reservasi baru perlu dilengkapi (nama tamu & nominal).', ['count' => count($this->createdIds)]).' ' : '';
         $txt .= $this->cancelledIds ? __(':count reservasi hilang dari kalender platform dan ditandai Cancelled.', ['count' => count($this->cancelledIds)]) : '';
 

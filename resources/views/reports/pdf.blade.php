@@ -190,7 +190,7 @@
             <thead><tr><th style="width: 28%">{{ __('Platform') }}</th><th class="n">{{ __('Gross') }}</th><th class="n">{{ __('Komisi') }}</th><th class="n">{{ __('Management fee') }}</th></tr></thead>
             <tbody>
             @forelse ($byPlatform as $p)
-                <tr><td>{{ $p->name }}</td><td class="n">{{ $tableMoney($p->gross) }}</td><td class="n">{{ $tableMoney($p->platform_fee) }}</td><td class="n">{{ $tableMoney($p->fee_amount) }}</td></tr>
+                <tr><td>{{ __($p->name) }}</td><td class="n">{{ $tableMoney($p->gross) }}</td><td class="n">{{ $tableMoney($p->platform_fee) }}</td><td class="n">{{ $tableMoney($p->fee_amount) }}</td></tr>
             @empty
                 <tr><td colspan="4" class="muted">{{ __('Tidak ada pemasukan.') }}</td></tr>
             @endforelse
@@ -252,7 +252,7 @@
                     <td>{{ $income->booking?->guest_name ?: __('Income without a linked reservation') }}<span class="subtext">{{ $income->booking_ref ?: ($income->booking?->booking_ref ?: '#'.$income->id) }}</span>
                         @if ($income->booking)<span class="subtext">{{ $income->booking->check_in->format('d/m/Y') }} – {{ $income->booking->check_out->format('d/m/Y') }}</span>@endif
                     </td>
-                    <td>{{ $income->villa->name }}<span class="subtext">{{ $income->platform->name }}</span></td>
+                    <td>{{ $income->villa->name }}<span class="subtext">{{ __($income->platform->name) }}</span></td>
                     <td class="n">{{ $tableMoney($income->fee_base_amount) }}<span class="subtext">{{ $income->fee_basis->label() }}</span></td>
                     <td class="n">{{ Rupiah::percent($income->fee_percentage) }}</td>
                     <td class="n">{{ $tableMoney($income->fee_amount) }}</td>
@@ -271,7 +271,7 @@
             @forelse ($incomes as $income)
                 <tr>
                     <td>{{ $income->payment_date->format('d/m/Y') }}</td>
-                    <td>@unless($villa){{ $income->villa->name }}<br>@endunless{{ $income->platform->name }}{{ $income->is_net_of_platform ? '*' : '' }}</td>
+                    <td>@unless($villa){{ $income->villa->name }}<br>@endunless{{ __($income->platform->name) }}{{ $income->is_net_of_platform ? '*' : '' }}</td>
                     <td>{{ $income->booking?->guest_name ?: __('Income without a linked reservation') }}<span class="subtext">{{ $income->booking_ref ?: ($income->booking?->booking_ref ?: '#'.$income->id) }}</span></td>
                     <td class="n">{{ $tableMoney($income->gross_amount) }}</td>
                     <td class="n">{{ $tableMoney(F::sum([$income->is_net_of_platform ? 0 : $income->platform_fee, $income->other_deduction])) }}</td>

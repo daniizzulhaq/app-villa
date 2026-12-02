@@ -1441,5 +1441,17 @@
     "Page :page of :pages": "Страница :page из :pages",
     "No activity in this period.": "За этот период операций нет.",
     "Income and expenses are shown in Indonesian Rupiah (IDR).": "Доходы и расходы указаны в индонезийских рупиях (IDR).",
-    "Pengeluaran hanya yang berstatus Valid.": "Включены только проверенные расходы."
+    "Pengeluaran hanya yang berstatus Valid.": "Включены только проверенные расходы.",
+    ":count malam": ":count ночь|:count ночи|:count ночей",
+    ":count tamu": ":count гость|:count гостя|:count гостей",
+    ":count orang": ":count человек|:count человека|:count человек",
+    ":count hasil": ":count результат|:count результата|:count результатов",
+    ":percent% dari periode sebelumnya": ":percent% по сравнению с предыдущим периодом",
+    "tanggal check-in": "дата заезда",
+    "tanggal check-out": "дата выезда",
+    "Akun :name diperbarui.": "Аккаунт :name обновлён.",
+    ":count dibatalkan": "Отменено: :count",
+    "Sinkron :platform untuk :villa:": "Синхронизация :platform для :villa:",
+    "Salam, PropertyMe": "С уважением, PropertyMe",
+    "Contoh baris — hapus sebelum import": "Пример строки — удалите перед импортом"
 }

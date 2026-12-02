@@ -51,8 +51,8 @@ class BookingRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'villa_id' => 'villa', 'platform_id' => __('sumber booking'), 'check_in' => 'tanggal check-in',
-            'check_out' => 'tanggal check-out', 'booking_ref' => __('kode booking'), 'guest_name' => __('nama tamu'),
+            'villa_id' => 'villa', 'platform_id' => __('sumber booking'), 'check_in' => __('tanggal check-in'),
+            'check_out' => __('tanggal check-out'), 'booking_ref' => __('kode booking'), 'guest_name' => __('nama tamu'),
             'guest_count' => __('jumlah tamu'), 'guest_phone' => __('No. HP tamu'), 'total_price' => __('harga reservasi'),
         ];
     }

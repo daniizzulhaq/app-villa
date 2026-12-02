@@ -132,7 +132,7 @@ class IncomeController extends Controller
             ->where('check_in', '>=', today()->subMonths(4))
             ->where('status', '!=', 'cancelled')
             ->orderByDesc('check_in')->limit(200)->get()
-            ->mapWithKeys(fn (Booking $b) => [$b->id => $b->villa->name.' · '.($b->guest_name ?: __('Perlu dilengkapi')).' · '.$b->check_in->translatedFormat('d M').'–'.$b->check_out->translatedFormat('d M Y').' ('.$b->platform->name.')']);
+            ->mapWithKeys(fn (Booking $b) => [$b->id => $b->villa->name.' · '.($b->guest_name ?: __('Perlu dilengkapi')).' · '.$b->check_in->translatedFormat('d M').'–'.$b->check_out->translatedFormat('d M Y').' ('.__($b->platform->name).')']);
         if ($booking && ! $bookings->has($booking->id)) {
             $bookings->prepend($booking->villa->name.' · '.($booking->guest_name ?: '—').' · '.$booking->check_in->translatedFormat('d M Y'), $booking->id);
         }

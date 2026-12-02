@@ -40,7 +40,7 @@
                             @endif
                         </td>
                         <td data-label="{{ __('Villa') }}">{{ $r['villa'] ?: '—' }}</td>
-                        <td data-label="{{ __('Platform') }}">{{ $r['platform'] ?: '—' }}</td>
+                        <td data-label="{{ __('Platform') }}">{{ $r['platform'] ? __($r['platform']) : '—' }}</td>
                         <td data-label="{{ __('Kode') }}">{{ $r['booking_ref'] ?: '—' }}</td>
                         <td data-label="{{ __('Tanggal') }}">{{ $r['payment_date'] ? \Illuminate\Support\Carbon::parse($r['payment_date'])->translatedFormat('d M Y') : '—' }}</td>
                         <td data-label="{{ __('Gross') }}" class="num">{{ $r['gross_amount'] !== null ? \App\Support\Rupiah::format($r['gross_amount']) : '—' }}@if($r['is_net_of_platform'])<div class="cell-sub">{{ __('sudah net') }}</div>@endif</td>

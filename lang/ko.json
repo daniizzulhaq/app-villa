@@ -1441,5 +1441,17 @@
     "Page :page of :pages": ":page / :pages페이지",
     "No activity in this period.": "이 기간에 거래가 없습니다.",
     "Income and expenses are shown in Indonesian Rupiah (IDR).": "수입과 지출은 인도네시아 루피아(IDR)로 표시됩니다.",
-    "Pengeluaran hanya yang berstatus Valid.": "승인된 지출만 포함됩니다."
+    "Pengeluaran hanya yang berstatus Valid.": "승인된 지출만 포함됩니다.",
+    ":count malam": ":count박",
+    ":count tamu": "게스트 :count명",
+    ":count orang": ":count명",
+    ":count hasil": "결과 :count개",
+    ":percent% dari periode sebelumnya": "이전 기간 대비 :percent%",
+    "tanggal check-in": "체크인 날짜",
+    "tanggal check-out": "체크아웃 날짜",
+    "Akun :name diperbarui.": ":name 계정이 업데이트되었습니다.",
+    ":count dibatalkan": ":count건 취소됨",
+    "Sinkron :platform untuk :villa:": ":villa의 :platform 동기화:",
+    "Salam, PropertyMe": "감사합니다, PropertyMe",
+    "Contoh baris — hapus sebelum import": "예시 행 — 가져오기 전에 삭제하세요"
 }

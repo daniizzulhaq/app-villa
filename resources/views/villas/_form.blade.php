@@ -189,7 +189,7 @@
                 <div class="col-lg-8">
                     @foreach ($icalPlatforms as $platform)
                         @php $channel = $isEdit ? $villa->channels->firstWhere('platform_id', $platform->id) : null; @endphp
-                        <x-form.input type="url" name="channels[{{ $platform->slug }}]" :label="$platform->slug === 'lainnya' ? __('Link iCal lainnya') : __('Link iCal :platform', ['platform' => $platform->name])"
+                        <x-form.input type="url" name="channels[{{ $platform->slug }}]" :label="$platform->slug === 'lainnya' ? __('Link iCal lainnya') : __('Link iCal :platform', ['platform' => __($platform->name)])"
                                       :value="$channel?->ical_url" maxlength="2000" inputmode="url"
                                       :placeholder="match ($platform->slug) {
                                         'airbnb' => 'https://www.airbnb.com/calendar/ical/....ics',

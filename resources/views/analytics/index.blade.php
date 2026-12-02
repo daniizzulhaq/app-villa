@@ -124,7 +124,7 @@
         {{-- (C) Platform --}}
         <div class="col-xl-4">
             <x-ui.card :title="__('Pemasukan per platform')">
-                <div x-data="chart({ type: 'donut', height: 280, labels: @js($byPlatform->pluck('name')), series: @js($byPlatform->map(fn ($p) => F::toFloat($p->gross))), colors: @js($byPlatform->pluck('color')) })">
+                <div x-data="chart({ type: 'donut', height: 280, labels: @js($byPlatform->pluck('name')->map(fn ($name) => __($name))), series: @js($byPlatform->map(fn ($p) => F::toFloat($p->gross))), colors: @js($byPlatform->pluck('color')) })">
                     <div x-show="loading"><x-ui.skeleton height="260px" /></div>
                     <p x-show="empty" x-cloak class="text-muted text-center py-5 mb-0">{{ __('Belum ada pemasukan.') }}</p>
                     <div x-ref="chart"></div>

@@ -1573,5 +1573,17 @@
     "Notification categories": "Notification categories",
     "No receipt notifications yet.": "No receipt notifications yet.",
     "New receipts, resubmissions, and returned receipts appear here.": "New receipts, resubmissions, and returned receipts appear here.",
-    "Booking updates, schedules, and finalized reports appear here.": "Booking updates, schedules, and finalized reports appear here."
+    "Booking updates, schedules, and finalized reports appear here.": "Booking updates, schedules, and finalized reports appear here.",
+    ":count malam": "{1} :count night|[0,*] :count nights",
+    ":count tamu": "{1} :count guest|[0,*] :count guests",
+    ":count orang": "{1} :count person|[0,*] :count people",
+    ":count hasil": "{1} :count result|[0,*] :count results",
+    ":percent% dari periode sebelumnya": ":percent% from the previous period",
+    "tanggal check-in": "check-in date",
+    "tanggal check-out": "check-out date",
+    "Akun :name diperbarui.": "Account :name updated.",
+    ":count dibatalkan": ":count cancelled",
+    "Sinkron :platform untuk :villa:": ":platform sync for :villa:",
+    "Salam, PropertyMe": "Regards, PropertyMe",
+    "Contoh baris — hapus sebelum import": "Example row — delete before importing"
 }

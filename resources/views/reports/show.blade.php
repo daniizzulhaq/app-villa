@@ -112,7 +112,7 @@
         {{-- Angka utama --}}
         <div class="row g-3 mb-3">
             <div class="col-lg-4"><x-ui.stat hero :label="__('Final net profit')" :value="\App\Support\Rupiah::format($s->netProfit)" :tone="$s->isLoss() ? 'negative' : 'positive'" :hint="__('Margin :margin dari gross', ['margin' => $s->marginLabel()])" icon="bi-trophy" /></div>
-            <div class="col-6 col-lg-2"><x-ui.stat :label="__('Gross income')" :value="\App\Support\Rupiah::short($s->gross)" :hint="$s->incomeCount.' pemasukan'" /></div>
+            <div class="col-6 col-lg-2"><x-ui.stat :label="__('Gross income')" :value="\App\Support\Rupiah::short($s->gross)" :hint="__(':count income entries', ['count' => $s->incomeCount])" /></div>
             <div class="col-6 col-lg-2"><x-ui.stat :label="__('Management fee')" :value="\App\Support\Rupiah::short($s->managementFee)" :hint="__('View fee details')" href="#management-fees" /></div>
             <div class="col-6 col-lg-2"><x-ui.stat :label="__('Pengeluaran')" :value="\App\Support\Rupiah::short($s->expenses)" :hint="__(':count nota valid', ['count' => $s->expenseCount])" /></div>
             <div class="col-6 col-lg-2"><x-ui.stat :label="__('Margin')" :value="$s->marginLabel()" :tone="$s->margin() === null ? null : ($s->isLoss() ? 'negative' : 'positive')" /></div>
@@ -137,7 +137,7 @@
                     @php $pf = $byPlatform; @endphp
                     <div class="row align-items-center">
                         <div class="col-md-6">
-                            <div x-data="chart({ type: 'donut', height: 240, labels: @js($pf->pluck('name')), series: @js($pf->map(fn ($p) => \App\Services\Finance\FinanceCalculator::toFloat($p->gross))), colors: @js($pf->pluck('color')) })">
+                            <div x-data="chart({ type: 'donut', height: 240, labels: @js($pf->pluck('name')->map(fn ($name) => __($name))), series: @js($pf->map(fn ($p) => \App\Services\Finance\FinanceCalculator::toFloat($p->gross))), colors: @js($pf->pluck('color')) })">
                                 <div x-show="loading"><x-ui.skeleton height="220px" /></div>
                                 <p x-show="empty" x-cloak class="text-muted fs-sm text-center py-5 mb-0">{{ __('Belum ada pemasukan.') }}</p>
                                 <div x-ref="chart"></div>
@@ -148,7 +148,7 @@
                             <table class="table table-sm fs-sm mb-0">
                                 <thead><tr><th>{{ __('Platform') }}</th><th class="text-end">{{ __('Gross') }}</th><th class="text-end">{{ __('Fee') }}</th></tr></thead>
                                 @forelse ($pf as $p)
-                                    <tr><td><span class="pm-platform-dot me-1" style="background: {{ $p->color }}" aria-hidden="true"></span>{{ $p->name }}</td><td class="text-end num">@rupiah($p->gross)</td><td class="text-end num">@rupiah($p->fee_amount)</td></tr>
+                                    <tr><td><span class="pm-platform-dot me-1" style="background: {{ $p->color }}" aria-hidden="true"></span>{{ __($p->name) }}</td><td class="text-end num">@rupiah($p->gross)</td><td class="text-end num">@rupiah($p->fee_amount)</td></tr>
                                 @empty
                                     <tr><td colspan="3" class="text-muted">—</td></tr>
                                 @endforelse
@@ -160,7 +160,7 @@
                 <x-ui.card :title="__('Pengeluaran per kategori')">
                     <div class="row align-items-center">
                         <div class="col-md-6">
-                            <div x-data="chart({ type: 'donut', height: 240, labels: @js($byCategory->take(6)->pluck('name')->push($byCategory->count() > 6 ? 'Lainnya' : null)->filter()->values()),
+                            <div x-data="chart({ type: 'donut', height: 240, labels: @js($byCategory->take(6)->pluck('name')->map(fn ($name) => __($name))->push($byCategory->count() > 6 ? __('Lainnya') : null)->filter()->values()),
                                 series: @js($byCategory->take(6)->map(fn ($c) => \App\Services\Finance\FinanceCalculator::toFloat($c->total))->push($byCategory->count() > 6 ? \App\Services\Finance\FinanceCalculator::toFloat(\App\Services\Finance\FinanceCalculator::sum($byCategory->slice(6)->pluck('total'))) : null)->filter(fn ($v) => $v !== null)->values()) })">
                                 <div x-show="loading"><x-ui.skeleton height="220px" /></div>
                                 <p x-show="empty" x-cloak class="text-muted fs-sm text-center py-5 mb-0">{{ __('Belum ada pengeluaran valid.') }}</p>
@@ -247,7 +247,7 @@
                             <tbody>
                             @forelse ($incomes as $i)
                                 <tr>
-                                    <td data-label="{{ __('Tanggal') }}">{{ $i->payment_date->translatedFormat('d M') }}<div class="cell-sub">{{ $i->platform->name }}</div></td>
+                                    <td data-label="{{ __('Tanggal') }}">{{ $i->payment_date->translatedFormat('d M') }}<div class="cell-sub">{{ __($i->platform->name) }}</div></td>
                                     <td data-label="{{ __('Tamu') }}">{{ $i->booking?->guest_name ?: '—' }}<div class="cell-sub">{{ $i->booking_ref ?: '' }} @unless($villa)· {{ $i->villa->name }}@endunless</div></td>
                                     <td data-label="{{ __('Gross') }}" class="num">@rupiah($i->gross_amount)</td>
                                     <td data-label="{{ __('Fee') }}" class="num">@rupiah($i->fee_amount)</td>

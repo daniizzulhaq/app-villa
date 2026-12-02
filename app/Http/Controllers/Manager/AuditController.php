@@ -94,7 +94,7 @@ class AuditController extends Controller
     {
         return match (true) {
             $value === null, $value === '' => '—',
-            is_bool($value) => $value ? 'Ya' : __('Tidak'),
+            is_bool($value) => $value ? __('Yes') : __('Tidak'),
             is_array($value) => json_encode($value, JSON_UNESCAPED_UNICODE),
             is_numeric($value) && str_contains((string) $value, '.') && strlen((string) $value) > 4 => number_format((float) $value, 2, ',', '.'),
             default => mb_strimwidth((string) $value, 0, 120, '…'),

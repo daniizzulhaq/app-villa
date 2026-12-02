@@ -29,7 +29,7 @@
             <div class="pm-filter-field"><label for="fp">{{ __('Sumber') }}</label>
             <select id="fp" name="platform" class="form-select">
                 <option value="">{{ __('Semua sumber') }}</option>
-                @foreach ($platforms as $p)<option value="{{ $p->id }}" @selected((string) ($filters['platform'] ?? '') === (string) $p->id)>{{ $p->name }}</option>@endforeach
+                @foreach ($platforms as $p)<option value="{{ $p->id }}" @selected((string) ($filters['platform'] ?? '') === (string) $p->id)>{{ __($p->name) }}</option>@endforeach
             </select></div>
             <div class="pm-filter-field"><label for="filter-from">{{ __('Dari tanggal') }}</label><input type="date" id="filter-from" name="from" value="{{ $filters['from'] ?? '' }}" class="form-control"></div>
             <div class="pm-filter-field"><label for="filter-to">{{ __('Sampai tanggal') }}</label><input type="date" id="filter-to" name="to" value="{{ $filters['to'] ?? '' }}" class="form-control"></div>
@@ -60,7 +60,7 @@
                                 {{ $b->check_in->translatedFormat('d M') }} – {{ $b->check_out->translatedFormat('d M Y') }}
                                 <div class="cell-sub">{{ __(':nights malam', ['nights' => $b->nights()]) }}</div>
                             </td>
-                            <td data-label="{{ __('Sumber') }}"><span class="d-inline-flex align-items-center gap-1"><span class="pm-platform-dot" style="background: {{ $b->platform->color }}" aria-hidden="true"></span>{{ $b->platform->name }}</span></td>
+                            <td data-label="{{ __('Sumber') }}"><span class="d-inline-flex align-items-center gap-1"><span class="pm-platform-dot" style="background: {{ $b->platform->color }}" aria-hidden="true"></span>{{ __($b->platform->name) }}</span></td>
                             <td data-label="{{ __('Pendapatan') }}" class="num">
                                 @if ($b->incomes_sum_gross_amount)
                                     @rupiah($b->incomes_sum_gross_amount)

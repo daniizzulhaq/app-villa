@@ -24,7 +24,7 @@
                                 <div class="cell-sub">{{ $income->booking->check_in->translatedFormat('d M Y') }} – {{ $income->booking->check_out->translatedFormat('d M Y') }}</div>
                             @endif
                         </td>
-                        <td data-label="{{ __('Villa') }} / {{ __('Sumber') }}">{{ $income->villa->name }}<div class="cell-sub">{{ $income->platform->name }}</div></td>
+                        <td data-label="{{ __('Villa') }} / {{ __('Sumber') }}">{{ $income->villa->name }}<div class="cell-sub">{{ __($income->platform->name) }}</div></td>
                         <td class="num" data-label="{{ __('Basis fee (Rp)') }}">@rupiah($income->fee_base_amount)<div class="cell-sub">{{ $income->fee_basis->label() }}</div></td>
                         <td class="num" data-label="{{ __('Fee %') }}">{{ \App\Support\Rupiah::percent($income->fee_percentage) }}</td>
                         <td class="num fw-semibold" data-label="{{ __('Management fee') }}">@rupiah($income->fee_amount)</td>

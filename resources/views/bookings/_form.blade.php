@@ -27,16 +27,16 @@
                 <div class="col-lg-8">
                     @if ($synced)
                         <div class="alert alert-info d-flex gap-2"><i class="bi bi-lock" aria-hidden="true"></i>
-                            <div class="fs-sm">{{ __('Villa, sumber, dan tanggal berasal dari kalender :name sehingga tidak bisa diubah di sini. Ubah di platform, PropertyMe ikut menyesuaikan saat sinkron berikutnya.', ['name' => $hostex ? 'Hostex' : $booking->platform->name]) }}</div></div>
+                            <div class="fs-sm">{{ __('Villa, sumber, dan tanggal berasal dari kalender :name sehingga tidak bisa diubah di sini. Ubah di platform, PropertyMe ikut menyesuaikan saat sinkron berikutnya.', ['name' => $hostex ? 'Hostex' : __($booking->platform->name)]) }}</div></div>
                         <dl class="pm-dl mb-0">
                             <dt>{{ __('Villa') }}</dt><dd>{{ $booking->villa->name }}</dd>
-                            <dt>{{ __('Sumber') }}</dt><dd>{{ $booking->platform->name }}</dd>
+                            <dt>{{ __('Sumber') }}</dt><dd>{{ __($booking->platform->name) }}</dd>
                             <dt>{{ __('Tanggal') }}</dt><dd>{{ __(':y – :y2 (:nights malam)', ['y' => $booking->check_in->translatedFormat('d M Y'), 'y2' => $booking->check_out->translatedFormat('d M Y'), 'nights' => $booking->nights()]) }}</dd>
                         </dl>
                     @else
                         <div class="row">
                             <div class="col-sm-6"><x-form.select name="villa_id" :label="__('Villa')" :options="$villas" :value="$booking->villa_id" :placeholder="__('Pilih villa')" required /></div>
-                            <div class="col-sm-6"><x-form.select name="platform_id" :label="__('Sumber booking')" :options="$platforms" :value="$booking->platform_id" required /></div>
+                            <div class="col-sm-6"><x-form.select name="platform_id" :label="__('Sumber booking')" :options="$platforms->map(fn ($name) => __($name))" :value="$booking->platform_id" required /></div>
                         </div>
                         <div class="row">
                             <div class="col-6"><x-form.input type="date" name="check_in" :label="__('Check-in')" :value="$booking->check_in?->format('Y-m-d')" required /></div>

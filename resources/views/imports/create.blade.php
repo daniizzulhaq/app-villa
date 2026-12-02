@@ -24,7 +24,7 @@
                     <p class="pm-form-section__desc mb-3">{{ __('Dipakai jika file tidak punya kolom villa / platform (mis. export Airbnb untuk satu listing).') }}</p>
                     <div class="row">
                         <div class="col-sm-6"><x-form.select name="villa_id" :label="__('Villa default')" :options="$villas" :placeholder="__('— Ambil dari kolom file —')" /></div>
-                        <div class="col-sm-6"><x-form.select name="platform_id" :label="__('Platform default')" :options="$platforms" :placeholder="__('— Ambil dari kolom file —')" /></div>
+                        <div class="col-sm-6"><x-form.select name="platform_id" :label="__('Platform default')" :options="$platforms->map(fn ($name) => __($name))" :placeholder="__('— Ambil dari kolom file —')" /></div>
                     </div>
                     <x-form.select name="date_format" :label="__('Format tanggal di file')" :options="['d/m/Y' => __('DD/MM/YYYY atau YYYY-MM-DD (Indonesia)'), 'm/d/Y' => __('MM/DD/YYYY (export Airbnb)')]" value="d/m/Y" required class="mb-0" />
                 </section>

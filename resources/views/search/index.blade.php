@@ -19,7 +19,7 @@
     <div class="row g-3">
         @foreach ($groups as $label => $items)
             <div class="col-lg-6">
-                <x-ui.card :title="$label" :subtitle="count($items).' hasil'" flush>
+            <x-ui.card :title="$label" :subtitle="trans_choice(':count hasil', count($items))" flush>
                     @foreach ($items as $it)
                         <a href="{{ $it['url'] }}" class="d-flex gap-3 align-items-center px-4 py-3 border-bottom text-decoration-none">
                             <span class="pm-stat__icon flex-shrink-0" aria-hidden="true"><i class="bi {{ $it['icon'] }}"></i></span>

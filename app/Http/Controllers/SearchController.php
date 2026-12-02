@@ -52,7 +52,7 @@ class SearchController extends Controller
                 ->where(fn ($w) => $w->where('booking_ref', 'like', $like)->orWhere('guest_name', 'like', $like))
                 ->latest('check_in')->limit(8)->get()->map(fn ($b) => [
                     'title' => ($b->guest_name ?: __('Tamu')).' · '.$b->villa->name,
-                    'sub' => $b->platform->name.' · '.($b->booking_ref ?: '—').' · '.$b->check_in->translatedFormat('d M').'–'.$b->check_out->translatedFormat('d M Y'),
+                    'sub' => __($b->platform->name).' · '.($b->booking_ref ?: '—').' · '.$b->check_in->translatedFormat('d M').'–'.$b->check_out->translatedFormat('d M Y'),
                     'icon' => 'bi-calendar-check',
                     'url' => $staff ? route('staff.calendar', ['villa' => $b->villa_id, 'date' => $b->check_in->toDateString()]) : route('bookings.show', $b),
                 ])->all();
@@ -63,7 +63,7 @@ class SearchController extends Controller
                         ->orWhereHas('booking', fn ($b) => $b->where('guest_name', 'like', $like)))
                     ->latest('payment_date')->limit(8)->get()->map(fn ($i) => [
                         'title' => Rupiah::format($i->gross_amount).' · '.$i->villa->name,
-                        'sub' => $i->platform->name.' · '.($i->booking_ref ?: '—').' · '.$i->payment_date->translatedFormat('d M Y'),
+                        'sub' => __($i->platform->name).' · '.($i->booking_ref ?: '—').' · '.$i->payment_date->translatedFormat('d M Y'),
                         'icon' => 'bi-box-arrow-in-down', 'url' => route('incomes.show', $i),
                     ])->all();
             }

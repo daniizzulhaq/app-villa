@@ -42,7 +42,7 @@
                         @forelse ($v->channels as $c)
                             <tr>
                                 <td class="stack-full"><a href="{{ route('villas.show', $v) }}" class="cell-title text-decoration-none">{{ $v->name }}</a></td>
-                                <td data-label="{{ __('Platform') }}"><span class="d-inline-flex align-items-center gap-1"><span class="pm-platform-dot" style="background: {{ $c->platform->color }}" aria-hidden="true"></span>{{ $c->platform->name }}</span></td>
+                                <td data-label="{{ __('Platform') }}"><span class="d-inline-flex align-items-center gap-1"><span class="pm-platform-dot" style="background: {{ $c->platform->color }}" aria-hidden="true"></span>{{ __($c->platform->name) }}</span></td>
                                 <td data-label="{{ __('Sinkron terakhir') }}" class="fs-sm">
                                     {{ $c->last_synced_at?->diffForHumans() ?? __('Belum pernah') }}
                                     @if ($c->last_success_at && $c->last_error)<div class="cell-sub">{{ __('Berhasil terakhir :diffforhumans', ['diffforhumans' => $c->last_success_at->diffForHumans()]) }}</div>@endif

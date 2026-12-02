@@ -48,7 +48,7 @@
                                 <div class="form-text" x-show="fee" x-cloak>{{ __('Fee villa:') }} <strong x-text="fee?.label"></strong></div>
                             </div>
                         </div>
-                        <div class="col-sm-6"><x-form.select name="platform_id" :label="__('Sumber booking')" :options="$platforms" :value="$income->platform_id" :placeholder="__('Pilih sumber')" required /></div>
+                        <div class="col-sm-6"><x-form.select name="platform_id" :label="__('Sumber booking')" :options="$platforms->map(fn ($name) => __($name))" :value="$income->platform_id" :placeholder="__('Pilih sumber')" required /></div>
                     </div>
                     <div class="row">
                         <div class="col-sm-6"><x-form.input name="booking_ref" :label="__('Kode booking')" :value="$income->booking_ref" maxlength="100" :help="__('Dipakai untuk mencegah data dobel saat import.')" /></div>

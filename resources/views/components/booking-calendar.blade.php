@@ -18,7 +18,7 @@
 
     <div class="pm-legend mb-3" aria-label="{{ __('Keterangan warna') }}">
         @foreach ($platforms as $p)
-            <span><span class="sw" style="background: {{ $p->calendarColor() }}; border-color: {{ $p->calendarColor() }}"></span>{{ $p->name }}</span>
+            <span><span class="sw" style="background: {{ $p->calendarColor() }}; border-color: {{ $p->calendarColor() }}"></span>{{ __($p->name) }}</span>
         @endforeach
         <span><span class="sw" style="background: repeating-linear-gradient(135deg,#94a3b8 0 3px,#cbd5e1 3px 6px)"></span>{{ __('Perlu dilengkapi') }}</span>
         <span><span class="sw" style="background:#fff"></span>{{ __('Kosong') }}</span>
@@ -46,10 +46,10 @@
                     </div>
                     <span class="pm-badge mb-3" :class="'pm-badge--' + selected.statusBadge" x-text="selected.status"></span>
                     <dl class="pm-dl mb-3">
-                        <dt>{{ __('Check-in') }}</dt><dd x-text="selected.checkIn + (selected.arrival ? ' · jam ' + selected.arrival : '')"></dd>
+                        <dt>{{ __('Check-in') }}</dt><dd x-text="selected.checkIn + (selected.arrivalLabel ? ' ' + selected.arrivalLabel : '')"></dd>
                         <dt>{{ __('Check-out') }}</dt><dd x-text="selected.checkOut"></dd>
-                        <dt>{{ __('Lama menginap') }}</dt><dd x-text="selected.nights + ' malam'"></dd>
-                        <dt>{{ __('Jumlah tamu') }}</dt><dd x-text="selected.guests ? selected.guests + ' orang' : '—'"></dd>
+                        <dt>{{ __('Lama menginap') }}</dt><dd x-text="selected.nightsLabel"></dd>
+                        <dt>{{ __('Jumlah tamu') }}</dt><dd x-text="selected.guestsLabel || '—'"></dd>
                         <template x-if="selected.phone"><dt>{{ __('No. HP tamu') }}</dt></template>
                         <template x-if="selected.phone"><dd class="num" x-text="selected.phone"></dd></template>
                         <template x-if="selected.ref"><dt>{{ __('Kode booking') }}</dt></template>

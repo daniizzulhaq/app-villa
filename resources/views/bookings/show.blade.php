@@ -1,6 +1,6 @@
 <x-layouts.app :title="__('Reservasi').' '.($booking->guest_name ?: '#'.$booking->id)">
     <x-ui.page-header :title="$booking->guest_name ?: __('Nama tamu belum diisi')"
-                      :subtitle="$booking->villa->name.' · '.$booking->platform->name" :back="route('bookings.index')" :back-label="__('Daftar reservasi')">
+                      :subtitle="$booking->villa->name.' · '.__($booking->platform->name)" :back="route('bookings.index')" :back-label="__('Daftar reservasi')">
         <x-slot:actions>
             @can('update', $booking)
                 @if ($automaticIncome = $booking->incomes->first(fn ($income) => $income->isFromHostex()))
@@ -34,12 +34,12 @@
                 <dl class="pm-dl">
                     <dt>{{ __('Check-in') }}</dt><dd>{{ $booking->check_in->translatedFormat('l, d F Y') }}@if($booking->arrival_time) {{ __('· jam :arrival_time', ['arrival_time' => substr($booking->arrival_time, 0, 5)]) }}@endif</dd>
                     <dt>{{ __('Check-out') }}</dt><dd>{{ $booking->check_out->translatedFormat('l, d F Y') }}</dd>
-                    <dt>{{ __('Lama menginap') }}</dt><dd>{{ __(':nights malam', ['nights' => $booking->nights()]) }}</dd>
-                    <dt>{{ __('Jumlah tamu') }}</dt><dd>{{ $booking->guest_count ? $booking->guest_count.' orang' : '—' }}</dd>
+                    <dt>{{ __('Lama menginap') }}</dt><dd>{{ trans_choice(':count malam', $booking->nights()) }}</dd>
+                    <dt>{{ __('Jumlah tamu') }}</dt><dd>{{ $booking->guest_count ? trans_choice(':count tamu', $booking->guest_count) : '—' }}</dd>
                     @if ($booking->guest_phone)
                         <dt>{{ __('No. HP tamu') }}</dt><dd class="num">{{ $booking->guest_phone }}</dd>
                     @elseif ($booking->phone_last4)
-                        <dt>{{ __('No. HP tamu') }}</dt><dd><span class="num">••••&nbsp;{{ $booking->phone_last4 }}</span> <span class="fs-xs text-muted fw-normal">{{ $booking->source === 'hostex' ? __('Last 4 digits from Hostex') : __('· 4 digit terakhir, dari iCal :name', ['name' => $booking->platform->name]) }}</span></dd>
+                        <dt>{{ __('No. HP tamu') }}</dt><dd><span class="num">••••&nbsp;{{ $booking->phone_last4 }}</span> <span class="fs-xs text-muted fw-normal">{{ $booking->source === 'hostex' ? __('Last 4 digits from Hostex') : __('· 4 digit terakhir, dari iCal :name', ['name' => __($booking->platform->name)]) }}</span></dd>
                     @endif
                     @php $grossPaid = $booking->incomes->sum('gross_amount'); @endphp
                     <dt>{{ __('Harga reservasi') }}</dt>
@@ -52,7 +52,7 @@
                             <span class="num">@rupiah($grossPaid)</span> <span class="fs-xs text-muted">{{ __('· dari pemasukan tercatat') }}</span>
                         @else
                             <span class="text-muted fw-normal">{{ __('Belum diisi') }}</span>
-                            @if ($booking->source === 'ical')<div class="fs-xs text-muted fw-normal">{{ __('iCal :name tidak menyertakan harga — isi lewat tombol Edit atau Import Payout.', ['name' => $booking->platform->name]) }}</div>@endif
+                            @if ($booking->source === 'ical')<div class="fs-xs text-muted fw-normal">{{ __('iCal :name tidak menyertakan harga — isi lewat tombol Edit atau Import Payout.', ['name' => __($booking->platform->name)]) }}</div>@endif
                         @endif
                     </dd>
                     <dt>{{ __('Kode booking') }}</dt><dd>{{ $booking->booking_ref ?: '—' }}</dd>

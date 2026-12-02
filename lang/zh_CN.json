@@ -1441,5 +1441,17 @@
     "Page :page of :pages": "第 :page 页，共 :pages 页",
     "No activity in this period.": "此期间暂无交易。",
     "Income and expenses are shown in Indonesian Rupiah (IDR).": "收入和支出以印尼盾（IDR）显示。",
-    "Pengeluaran hanya yang berstatus Valid.": "仅包含已审核的支出。"
+    "Pengeluaran hanya yang berstatus Valid.": "仅包含已审核的支出。",
+    ":count malam": ":count 晚",
+    ":count tamu": ":count 位客人",
+    ":count orang": ":count 人",
+    ":count hasil": ":count 条结果",
+    ":percent% dari periode sebelumnya": "较上一期间 :percent%",
+    "tanggal check-in": "入住日期",
+    "tanggal check-out": "退房日期",
+    "Akun :name diperbarui.": "账户 :name 已更新。",
+    ":count dibatalkan": ":count 个已取消",
+    "Sinkron :platform untuk :villa:": ":villa 的 :platform 同步：",
+    "Salam, PropertyMe": "此致，PropertyMe",
+    "Contoh baris — hapus sebelum import": "示例行 — 导入前请删除"
 }

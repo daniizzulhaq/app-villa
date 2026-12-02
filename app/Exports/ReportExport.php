@@ -43,7 +43,7 @@ class ReportExport implements Export, WithMultipleSheets
         $summaryRows[] = [];
         $summaryRows[] = [__('Pemasukan per platform'), __('Gross'), 'Net', 'Fee'];
         foreach ($d['byPlatform'] as $p) {
-            $summaryRows[] = [$p->name, $n($p->gross), $n($p->net_revenue), $n($p->fee_amount)];
+            $summaryRows[] = [__($p->name), $n($p->gross), $n($p->net_revenue), $n($p->fee_amount)];
         }
         $summaryRows[] = [];
         $summaryRows[] = [__('Pengeluaran per kategori'), __('Total'), __('Jumlah transaksi')];
@@ -60,19 +60,19 @@ class ReportExport implements Export, WithMultipleSheets
         }
 
         $incomeRows = $d['incomes']->map(fn ($i) => [
-            $i->payment_date->format('Y-m-d'), $i->villa->name, $i->platform->name, $i->booking_ref ?: $i->booking?->booking_ref, $i->booking?->guest_name,
+            $i->payment_date->format('Y-m-d'), $i->villa->name, __($i->platform->name), $i->booking_ref ?: $i->booking?->booking_ref, $i->booking?->guest_name,
             $n($i->gross_amount), $n($i->is_net_of_platform ? 0 : $i->platform_fee), $n($i->other_deduction), $n($i->net_revenue),
             (float) $i->fee_percentage, $i->fee_basis->label(), $n($i->fee_amount), $n(F::sum([$i->net_revenue, '-'.$i->fee_amount])),
-            $i->is_net_of_platform ? 'Ya' : __('Tidak'), $i->isFromHostex() ? __('Includes automatic Hostex booking revenue; payouts are not verified.') : $i->notes,
+            $i->is_net_of_platform ? __('Yes') : __('Tidak'), $i->isFromHostex() ? __('Includes automatic Hostex booking revenue; payouts are not verified.') : $i->notes,
         ])->all();
 
         $expenseRows = $d['expenses']->map(fn ($e) => [
             $e->expense_date->format('Y-m-d'), $e->villa->name, __($e->category->name), $e->description, $e->vendor,
-            $e->payment_method?->label(), $n($e->amount), $e->receipts->count().' foto', 'NOTA-'.str_pad((string) $e->id, 5, '0', STR_PAD_LEFT),
+            $e->payment_method?->label(), $n($e->amount), __(':count foto', ['count' => $e->receipts->count()]), 'NOTA-'.str_pad((string) $e->id, 5, '0', STR_PAD_LEFT),
         ])->all();
 
         $feeRows = $d['incomes']->map(fn ($i) => [
-            $i->payment_date->format('Y-m-d'), $i->villa->name, $i->platform->name,
+            $i->payment_date->format('Y-m-d'), $i->villa->name, __($i->platform->name),
             $i->booking?->guest_name ?: __('Income without a linked reservation'), $i->booking_ref ?: ($i->booking?->booking_ref ?: '#'.$i->id),
             $i->booking?->check_in->format('Y-m-d'), $i->booking?->check_out->format('Y-m-d'),
             $i->fee_basis->label(), (float) $i->fee_base_amount, (float) $i->fee_percentage, (float) $i->fee_amount,

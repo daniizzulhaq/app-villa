@@ -24,7 +24,7 @@
         </dl>
         <div class="pm-property__channels">
             @forelse ($villa->channels as $channel)
-                <span><span class="pm-platform-dot" style="background: {{ $channel->platform->color }}" aria-hidden="true"></span>{{ $channel->platform->name }}</span>
+                <span><span class="pm-platform-dot" style="background: {{ $channel->platform->color }}" aria-hidden="true"></span>{{ __($channel->platform->name) }}</span>
             @empty
                 <span><i class="bi bi-calendar2" aria-hidden="true"></i>{{ __('Reservasi manual') }}</span>
             @endforelse

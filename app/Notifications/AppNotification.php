@@ -61,6 +61,6 @@ abstract class AppNotification extends Notification implements ShouldQueue
             ->greeting(__('Halo :name,', ['name' => strtok($notifiable->name, ' ')]))
             ->line($this->body())
             ->action($this->actionText(), $this->url())
-            ->salutation('Salam, PropertyMe');
+            ->salutation(__('Salam, PropertyMe'));
     }
 }

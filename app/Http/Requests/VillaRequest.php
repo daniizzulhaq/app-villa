@@ -84,7 +84,7 @@ class VillaRequest extends FormRequest
     {
         return [
             'name' => __('nama villa'),
-            'location' => 'lokasi',
+            'location' => __('Lokasi'),
             'photo' => __('foto villa'),
             'owner_id' => 'owner',
             'fee_percentage' => __('persentase management fee'),
@@ -93,7 +93,7 @@ class VillaRequest extends FormRequest
             'fee_effective_from' => __('tanggal berlaku fee'),
             'started_at' => __('tanggal mulai dikelola'),
             'timezone' => __('zona waktu'),
-            'notes' => 'catatan',
+            'notes' => __('Catatan'),
             'channels.airbnb' => __('link iCal Airbnb'),
             'channels.booking-com' => __('link iCal Booking.com'),
             'channels.lainnya' => __('Link iCal lainnya'),

@@ -1,5 +1,5 @@
 <x-layouts.app :title="__('Review deleted income')">
-    <x-ui.page-header :title="__('Review deleted income')" :subtitle="($booking->guest_name ?: $booking->booking_ref).' · '.$booking->villa->name.' · '.$booking->platform->name"
+    <x-ui.page-header :title="__('Review deleted income')" :subtitle="($booking->guest_name ?: $booking->booking_ref).' · '.$booking->villa->name.' · '.__($booking->platform->name)"
                       :back="route('bookings.show', $booking)" :back-label="__('Detail reservasi')" />
 
     <div class="alert alert-info">{{ __('Review the old entry and the Hostex amounts below. Restoring uses the same income record and retains its original management fee settings.') }}</div>

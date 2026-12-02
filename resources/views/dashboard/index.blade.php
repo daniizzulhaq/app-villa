@@ -46,7 +46,7 @@
         </select>
         <select name="platform" class="form-select" aria-label="{{ __('Sumber booking') }}" onchange="this.form.submit()">
             <option value="">{{ __('Semua sumber') }}</option>
-            @foreach ($platforms as $id => $n)<option value="{{ $id }}" @selected($filters['platform'] === $id)>{{ $n }}</option>@endforeach
+            @foreach ($platforms as $id => $n)<option value="{{ $id }}" @selected($filters['platform'] === $id)>{{ __($n) }}</option>@endforeach
         </select>
         @if ($filters['villa'] || $filters['platform'] || $filters['month'] !== today()->month || $filters['year'] !== today()->year)
             <a href="{{ route('dashboard') }}" class="btn btn-ghost">{{ __('Reset') }}</a>
@@ -60,7 +60,7 @@
     <div class="row g-3">
         <div class="col-6 col-xl-3">
             <x-ui.stat hero :label="__('Total net profit')" :value="Rupiah::format($s->netProfit)" :compact-value="Rupiah::short($s->netProfit)" :tone="$s->isLoss() ? 'negative' : 'positive'" icon="bi-trophy"
-                       :hint="($p = $g($s->netProfit, $previous->netProfit)) !== null ? ($p >= 0 ? '▲ ' : '▼ ').number_format(abs($p), 1, ',', '.').'% dari periode sebelumnya' : __('Revenue after fee − pengeluaran valid')" />
+                       :hint="($p = $g($s->netProfit, $previous->netProfit)) !== null ? ($p >= 0 ? '▲ ' : '▼ ').__(':percent% dari periode sebelumnya', ['percent' => number_format(abs($p), 1, ',', '.')]) : __('Revenue after fee − pengeluaran valid')" />
         </div>
         <div class="col-6 col-xl-3"><x-ui.stat :label="__('Total gross income')" :value="Rupiah::short($s->gross)" :hint="Rupiah::format($s->gross)" icon="bi-arrow-down-left" icon-tone="success" /></div>
         <div class="col-6 col-xl-3"><x-ui.stat :label="__('Total pengeluaran')" :value="Rupiah::short($s->expenses)" :hint="__(':count nota valid', ['count' => $s->expenseCount])" icon="bi-arrow-up-right" icon-tone="warning" /></div>
@@ -95,7 +95,7 @@
                     @forelse ($widgets['needsList'] as $b)
                         <a href="{{ route('bookings.edit', $b) }}" class="d-flex gap-2 align-items-center px-4 py-2 border-bottom text-decoration-none">
                             <span class="pm-platform-dot" style="background: {{ $b->platform->color }}" aria-hidden="true"></span>
-                            <span class="min-w-0"><span class="d-block text-ink fw-semibold fs-sm text-truncate">{{ $b->villa->name }}</span><span class="d-block fs-xs text-muted">{{ $b->platform->name }} · {{ $b->check_in->translatedFormat('d M') }}–{{ $b->check_out->translatedFormat('d M') }}</span></span>
+                            <span class="min-w-0"><span class="d-block text-ink fw-semibold fs-sm text-truncate">{{ $b->villa->name }}</span><span class="d-block fs-xs text-muted">{{ __($b->platform->name) }} · {{ $b->check_in->translatedFormat('d M') }}–{{ $b->check_out->translatedFormat('d M') }}</span></span>
                         </a>
                     @empty
                         <p class="px-4 py-3 text-muted fs-sm mb-0"><i class="bi bi-check2-circle text-positive" aria-hidden="true"></i> {{ __('Semua data booking lengkap.') }}</p>
@@ -168,7 +168,7 @@
         </div>
         <div class="col-xl-4 d-grid gap-3 order-1 order-xl-2">
             <x-ui.card :title="__('Pemasukan per platform')">
-                <div x-data="chart({ type: 'donut', height: 320, labels: @js($byPlatform->pluck('name')), series: @js($byPlatform->map(fn ($p) => F::toFloat($p->gross))), colors: @js($byPlatform->pluck('color')) })">
+                <div x-data="chart({ type: 'donut', height: 320, labels: @js($byPlatform->pluck('name')->map(fn ($name) => __($name))), series: @js($byPlatform->map(fn ($p) => F::toFloat($p->gross))), colors: @js($byPlatform->pluck('color')) })">
                     <div x-show="loading"><x-ui.skeleton height="210px" /></div>
                     <p x-show="empty" x-cloak class="text-muted fs-sm text-center py-4 mb-0">{{ __('Belum ada pemasukan.') }}</p>
                     <div x-ref="chart"></div>

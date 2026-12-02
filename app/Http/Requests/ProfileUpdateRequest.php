@@ -29,7 +29,7 @@ class ProfileUpdateRequest extends FormRequest
 
     public function attributes(): array
     {
-        return ['name' => 'nama', 'phone' => __('nomor HP')];
+        return ['name' => __('nama'), 'phone' => __('nomor HP')];
     }
 
     public function messages(): array

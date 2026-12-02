@@ -1,5 +1,5 @@
 <x-layouts.app :title="__('Detail Pemasukan')">
-    <x-ui.page-header :title="\App\Support\Rupiah::format($income->gross_amount)" :subtitle="$income->villa->name.' · '.$income->platform->name.' · '.$income->payment_date->translatedFormat('d F Y')"
+    <x-ui.page-header :title="\App\Support\Rupiah::format($income->gross_amount)" :subtitle="$income->villa->name.' · '.__($income->platform->name).' · '.$income->payment_date->translatedFormat('d F Y')"
                       :back="route('incomes.index')" :back-label="__('Pemasukan')">
         <x-slot:actions>
             @can('update', $income)

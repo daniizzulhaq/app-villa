@@ -91,8 +91,8 @@ class ExpenseRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'villa_id' => 'villa', 'category_id' => 'kategori', 'expense_date' => 'tanggal', 'amount' => 'nominal',
-            'description' => 'keterangan', 'vendor' => 'vendor/toko', 'payment_method' => __('metode bayar'),
+            'villa_id' => 'villa', 'category_id' => __('Kategori'), 'expense_date' => __('Tanggal'), 'amount' => __('Nominal'),
+            'description' => __('Keterangan'), 'vendor' => __('Penerima / vendor'), 'payment_method' => __('metode bayar'),
             'receipts' => __('foto nota'), 'receipts.*' => __('foto nota'),
             'base_amount' => __('Nominal pokok bulan ini'),
             'additions' => __('Tambahan bulan ini'), 'additions.*.label' => __('Nama tambahan'),
