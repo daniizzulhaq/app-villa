@@ -222,7 +222,13 @@ class HostexSyncService
             throw new HostexException('The booking platform dictionary is missing. Seed the booking platforms first.');
         }
         $rate = $this->money($row['rates']['rate'] ?? null);
-        $commission = $this->money($row['rates']['commission'] ?? null);
+        $rawCommission = $row['rates']['commission'] ?? null;
+        // Direct stays have no OTA commission when Hostex leaves it blank.
+        // Keep any supplied amount subject to the normal currency validation.
+        $commission = $slug === BookingPlatform::DIRECT
+            && ($rawCommission === null || (is_array($rawCommission) && ($rawCommission['amount'] ?? null) === null))
+            ? ['amount' => '0.00', 'currency' => $rate['currency']]
+            : $this->money($rawCommission);
         $count = $row['number_of_guests'] ?? null;
         if ($count !== null && (! is_int($count) || $count < 0 || $count > 65535)) {
             throw new HostexException('Hostex returned an invalid guest count.');

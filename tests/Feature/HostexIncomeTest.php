@@ -189,6 +189,94 @@ class HostexIncomeTest extends TestCase
         $this->assertDatabaseCount('incomes', 2);
     }
 
+    public function test_direct_stays_without_commission_record_the_hostex_value_and_management_fee(): void
+    {
+        foreach (['direct', 'hostex', 'hostex_direct', 'booking_site'] as $index => $channel) {
+            $row = $this->row(['stay_code' => 'direct-'.$index, 'channel_id' => 'DIRECT-'.$index, 'channel_type' => $channel]);
+            if ($index === 0) {
+                unset($row['rates']['commission']);
+            } else {
+                $row['rates']['commission'] = match ($index) {
+                    1 => null,
+                    2 => [],
+                    3 => ['amount' => null, 'currency' => 'IDR'],
+                };
+            }
+            $this->rows[] = $row;
+        }
+
+        $result = $this->sync();
+        $this->assertNull($result['error']);
+        $this->assertSame(4, $result['income_created']);
+        $this->assertSame(0, $result['income_pending']);
+        foreach (Booking::with('platform')->get() as $booking) {
+            $this->assertSame('direct', $booking->platform->slug);
+            $this->assertSame('0.00', $booking->hostex_commission_amount);
+            $this->assertSame('IDR', $booking->hostex_commission_currency);
+            $this->assertNull($booking->hostex_income_error);
+            $income = $booking->incomes()->firstOrFail();
+            $this->assertSame('3000000.00', $income->gross_amount);
+            $this->assertSame('0.00', $income->platform_fee);
+            $this->assertSame('3000000.00', $income->net_revenue);
+            $this->assertSame('450000.00', $income->fee_amount);
+        }
+        $again = $this->sync();
+        $this->assertSame(0, $again['income_created']);
+        $this->assertSame(0, $again['income_updated']);
+        $this->assertDatabaseCount('incomes', 4);
+
+        $master = $this->makeUser(UserRole::Master);
+        $events = $this->actingAs($master)->getJson(route('bookings.events', ['start' => '2026-10-01', 'end' => '2026-12-01']))->assertOk()->json();
+        $this->assertCount(4, $events);
+        foreach ($events as $event) {
+            $this->assertSame('Rp 3.000.000', $event['extendedProps']['netRevenue']);
+        }
+    }
+
+    public function test_direct_exception_keeps_explicit_commission_and_requires_a_valid_idr_booking_value(): void
+    {
+        $missing = $this->row(['stay_code' => 'direct-missing', 'channel_id' => 'DIRECT-MISSING', 'channel_type' => 'direct']);
+        unset($missing['rates']['rate'], $missing['rates']['commission']);
+        $foreign = $this->row(['stay_code' => 'direct-usd', 'channel_id' => 'DIRECT-USD', 'channel_type' => 'direct',
+            'rates' => ['rate' => ['currency' => 'USD']]]);
+        unset($foreign['rates']['commission']);
+        $partial = $this->row(['stay_code' => 'direct-partial', 'channel_id' => 'DIRECT-PARTIAL', 'channel_type' => 'direct']);
+        unset($partial['rates']['commission']['currency']);
+        $this->rows = [$this->row(['channel_type' => 'direct']), $missing, $foreign, $partial];
+
+        $result = $this->sync();
+        $this->assertNull($result['error']);
+        $this->assertSame(1, $result['income_created']);
+        $this->assertSame(3, $result['income_pending']);
+        $income = Income::firstOrFail();
+        $this->assertSame('90000.00', $income->platform_fee);
+        $this->assertSame('2910000.00', $income->net_revenue);
+        $this->assertSame('436500.00', $income->fee_amount);
+        $this->assertSame('missing_amounts', Booking::where('hostex_stay_code', 'direct-missing')->firstOrFail()->hostex_income_error);
+        $this->assertSame('currency', Booking::where('hostex_stay_code', 'direct-usd')->firstOrFail()->hostex_income_error);
+        $this->assertSame('missing_amounts', Booking::where('hostex_stay_code', 'direct-partial')->firstOrFail()->hostex_income_error);
+    }
+
+    public function test_resync_clears_an_existing_direct_booking_missing_commission_error(): void
+    {
+        config(['services.hostex.auto_income_enabled' => false]);
+        $row = $this->row(['channel_type' => 'direct']);
+        unset($row['rates']['commission']);
+        $this->rows = [$row];
+        $this->sync();
+        $booking = Booking::firstOrFail();
+        $booking->forceFill(['hostex_commission_amount' => null, 'hostex_commission_currency' => null, 'hostex_income_error' => 'missing_amounts'])->save();
+        config(['services.hostex.auto_income_enabled' => true]);
+
+        $result = $this->sync();
+        $this->assertNull($result['error']);
+        $this->assertSame(1, $result['income_created']);
+        $this->assertSame(0, $result['income_pending']);
+        $this->assertSame($booking->id, Booking::firstOrFail()->id);
+        $this->assertNull($booking->fresh()->hostex_income_error);
+        $this->assertSame('0.00', $booking->fresh()->hostex_commission_amount);
+    }
+
     public function test_existing_manual_income_is_preserved_and_deleted_manual_income_is_not_recreated(): void
     {
         config(['services.hostex.auto_income_enabled' => false]);
