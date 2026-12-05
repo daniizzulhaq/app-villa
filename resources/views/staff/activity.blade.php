@@ -22,6 +22,7 @@
                         <span class="fw-semibold text-ink num flex-shrink-0">@rupiah($e->amount)</span>
                     </span>
                     <span class="d-block fs-sm text-muted">{{ __(':name · :y · :count foto', ['name' => $e->villa?->name, 'y' => $e->expense_date->translatedFormat('d M Y'), 'count' => $e->receipts->count()]) }}</span>
+                    <span class="d-block fs-sm text-ink mt-1"><span class="text-muted">{{ __('Catatan') }}:</span> <span style="white-space:pre-line;overflow-wrap:anywhere">{{ $e->notes ?: '—' }}</span></span>
                     <span class="d-flex align-items-center gap-2 mt-1">
                         <x-ui.badge :status="$e->status" />
                         @if ($e->checked_at)<span class="fs-xs text-muted">{{ __('oleh :name :diffforhumans', ['name' => $e->checker?->name, 'diffforhumans' => $e->checked_at->diffForHumans()]) }}</span>@endif

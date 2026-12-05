@@ -37,14 +37,17 @@ class DashboardController extends Controller
             'villa' => ['nullable', 'integer'],
             'platform' => ['nullable', 'integer'],
         ]);
-        $year = $f['year'] ?? today()->year;
+        // Query-string integers remain strings after validation; normalize them
+        // so the dropdown selections match the period used by the calculator.
+        $year = (int) ($f['year'] ?? today()->year);
         $month = array_key_exists('month', $f) && $f['month'] !== null ? (int) $f['month'] : today()->month;
-        $villaId = $f['villa'] ?? null;
+        $villaId = isset($f['villa']) ? (int) $f['villa'] : null;
+        $platformId = isset($f['platform']) ? (int) $f['platform'] : null;
         abort_if($villaId && ! $user->canAccessVilla($villaId), 403);
 
         $from = $month ? Carbon::create($year, $month, 1) : Carbon::create($year, 1, 1);
         $to = $month ? $from->copy()->endOfMonth() : $from->copy()->endOfYear();
-        $filter = FinanceFilter::for($user, $from, $to, $villaId, $f['platform'] ?? null);
+        $filter = FinanceFilter::for($user, $from, $to, $villaId, $platformId);
 
         $summary = $this->calc->summary($filter);
 
@@ -59,7 +62,7 @@ class DashboardController extends Controller
 
         return view('dashboard.index', [
             'user' => $user,
-            'filters' => ['year' => $year, 'month' => $month, 'villa' => $villaId, 'platform' => $f['platform'] ?? null],
+            'filters' => ['year' => $year, 'month' => $month, 'villa' => $villaId, 'platform' => $platformId],
             'periodLabel' => $month ? $from->translatedFormat('F Y') : __('Tahun :year', ['year' => $year]),
             'summary' => $summary,
             'previous' => $previous,

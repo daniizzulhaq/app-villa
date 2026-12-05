@@ -264,17 +264,18 @@
                 <x-ui.card :title="__('Daftar pengeluaran (Valid)')" :subtitle="__(':count transaksi · ref. nota untuk dicocokkan dengan foto', ['count' => $expenses->count()])" flush>
                     <div class="table-responsive" style="max-height: 480px">
                         <table class="table pm-table pm-table--stack fs-sm">
-                            <thead><tr><th>{{ __('Tanggal') }}</th><th>{{ __('Keterangan') }}</th><th class="num">{{ __('Nominal') }}</th><th>{{ __('Nota') }}</th></tr></thead>
+                            <thead><tr><th>{{ __('Tanggal') }}</th><th>{{ __('Keterangan') }}</th><th>{{ __('Catatan') }}</th><th class="num">{{ __('Nominal') }}</th><th>{{ __('Nota') }}</th></tr></thead>
                             <tbody>
                             @forelse ($expenses as $e)
                                 <tr>
                                     <td data-label="{{ __('Tanggal') }}">{{ $e->expense_date->translatedFormat('d M') }}</td>
                                     <td data-label="{{ __('Keterangan') }}">{{ $e->description }}<div class="cell-sub">{{ __($e->category->name) }} @unless($villa)· {{ $e->villa->name }}@endunless</div></td>
+                                    <td data-label="{{ __('Catatan') }}" class="stack-full"><div style="min-width:8rem;max-width:16rem;white-space:pre-line;overflow-wrap:anywhere">{{ $e->notes ?: '—' }}</div></td>
                                     <td data-label="{{ __('Nominal') }}" class="num">@rupiah($e->amount)</td>
                                     <td data-label="{{ __('Nota') }}"><a href="{{ route('expenses.show', $e) }}" class="text-nowrap">{{ __('NOTA-:str_pad_left', ['str_pad_left' => str_pad($e->id, 5, '0', STR_PAD_LEFT)]) }}</a><div class="cell-sub">{{ __(':count foto', ['count' => $e->receipts->count()]) }}</div></td>
                                 </tr>
                             @empty
-                                <tr><td colspan="4" class="text-muted">{{ __('Tidak ada pengeluaran valid.') }}</td></tr>
+                                <tr><td colspan="5" class="text-muted">{{ __('Tidak ada pengeluaran valid.') }}</td></tr>
                             @endforelse
                             </tbody>
                         </table>

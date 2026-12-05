@@ -38,14 +38,14 @@
             @for ($m = 1; $m <= 12; $m++)<option value="{{ $m }}" @selected($filters['month'] === $m)>{{ \Illuminate\Support\Carbon::create(null, $m, 1)->translatedFormat('F') }}</option>@endfor
         </select>
         <select name="year" class="form-select" aria-label="{{ __('Tahun') }}" onchange="this.form.submit()">
-            @for ($y = today()->year + 1; $y >= today()->year - 5; $y--)<option value="{{ $y }}" @selected($filters['year'] === $y)>{{ $y }}</option>@endfor
+            @for ($y = max(today()->year + 1, $filters['year']); $y >= min(today()->year - 5, $filters['year']); $y--)<option value="{{ $y }}" @selected($filters['year'] === $y)>{{ $y }}</option>@endfor
         </select>
         <select name="villa" class="form-select" aria-label="{{ __('Villa') }}" onchange="this.form.submit()">
-            <option value="">{{ __('Semua villa') }}</option>
+            <option value="" @selected($filters['villa'] === null)>{{ __('Semua villa') }}</option>
             @foreach ($villas as $id => $n)<option value="{{ $id }}" @selected($filters['villa'] === $id)>{{ $n }}</option>@endforeach
         </select>
         <select name="platform" class="form-select" aria-label="{{ __('Sumber booking') }}" onchange="this.form.submit()">
-            <option value="">{{ __('Semua sumber') }}</option>
+            <option value="" @selected($filters['platform'] === null)>{{ __('Semua sumber') }}</option>
             @foreach ($platforms as $id => $n)<option value="{{ $id }}" @selected($filters['platform'] === $id)>{{ __($n) }}</option>@endforeach
         </select>
         @if ($filters['villa'] || $filters['platform'] || $filters['month'] !== today()->month || $filters['year'] !== today()->year)
