@@ -41,7 +41,7 @@
         @else
             <div class="table-responsive">
                 <table class="table pm-table pm-table--stack">
-                    <thead><tr><th>{{ __('Tanggal') }}</th><th>{{ __('Keterangan') }}</th><th>{{ __('Villa') }}</th><th>{{ __('Kategori') }}</th><th class="num">{{ __('Nominal') }}</th><th>{{ __('Status') }}</th><th>{{ __('Nota') }}</th><th><span class="visually-hidden">{{ __('Aksi') }}</span></th></tr></thead>
+                    <thead><tr><th>{{ __('Tanggal') }}</th><th>{{ __('Keterangan') }}</th><th>{{ __('Catatan') }}</th><th>{{ __('Villa') }}</th><th>{{ __('Kategori') }}</th><th class="num">{{ __('Nominal') }}</th><th>{{ __('Status') }}</th><th>{{ __('Nota') }}</th><th><span class="visually-hidden">{{ __('Aksi') }}</span></th></tr></thead>
                     <tbody>
                     @foreach ($expenses as $e)
                         <tr>
@@ -49,6 +49,7 @@
                             <td class="stack-full"><a href="{{ route('expenses.show', $e) }}" class="cell-title text-decoration-none">{{ $e->description }}</a>
                                 @if ($e->recurring_expense_id)<span class="badge text-bg-light"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> {{ __('Otomatis') }}</span>@endif
                                 <div class="cell-sub">{{ __(':vendor · oleh :name', ['vendor' => $e->vendor ?: '—', 'name' => $e->creator?->name ?? '—']) }}</div></td>
+                            <td data-label="{{ __('Catatan') }}" class="stack-full"><div style="min-width:10rem;max-width:20rem;white-space:pre-line;overflow-wrap:anywhere">{{ $e->notes ?: '—' }}</div></td>
                             <td data-label="{{ __('Villa') }}">{{ $e->villa?->name }}</td>
                             <td data-label="{{ __('Kategori') }}"><i class="bi {{ $e->category->icon }} text-muted" aria-hidden="true"></i> {{ __($e->category->name) }}</td>
                             <td data-label="{{ __('Nominal') }}" class="num fw-semibold text-ink">@rupiah($e->amount)</td>
