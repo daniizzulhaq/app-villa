@@ -5,8 +5,11 @@ namespace App\Services;
 use App\Exceptions\HostexException;
 use App\Models\Booking;
 use App\Models\BookingPlatform;
+use App\Enums\FeeBasis;
 use App\Models\Income;
+use App\Models\MonthlyReport;
 use App\Models\Villa;
+use App\Services\Finance\FinanceCalculator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -15,10 +18,14 @@ class HostexAllocationService
 {
     public function __construct(private HostexClient $client) {}
 
-    /** Preview by default. Move existing Hostex bookings only; never move incomes. */
-    public function reconcile(Villa $target, ?int $sourceId = null, bool $apply = false, ?string $from = null, ?string $to = null, array $archiveIcalIds = []): array
+    /**
+     * Preview by default. Moves existing Hostex bookings; incomes stay put unless
+     * $withIncome explicitly moves the stay's own automatic Hostex income, re-snapshotting
+     * the target villa's management fee on the income's existing amounts.
+     */
+    public function reconcile(Villa $target, ?int $sourceId = null, bool $apply = false, ?string $from = null, ?string $to = null, array $archiveIcalIds = [], bool $withIncome = false): array
     {
-        $result = ['entries' => [], 'archives' => [], 'eligible' => 0, 'conflicts' => 0, 'moved' => 0, 'archived' => 0, 'error' => null];
+        $result = ['entries' => [], 'archives' => [], 'eligible' => 0, 'conflicts' => 0, 'moved' => 0, 'incomes_moved' => 0, 'archived' => 0, 'error' => null];
         try {
             foreach ($archiveIcalIds as $id) {
                 if (! is_int($id) || $id < 1) {
@@ -30,7 +37,7 @@ class HostexAllocationService
                 throw new HostexException('Archiving selected iCal bookings requires explicit, different target/source villa IDs.');
             }
 
-            return Cache::store('file')->lock('hostex-sync', 300)->block(5, function () use ($target, $sourceId, $apply, $from, $to, $archiveIcalIds, $result) {
+            return Cache::store('file')->lock('hostex-sync', 300)->block(5, function () use ($target, $sourceId, $apply, $from, $to, $archiveIcalIds, $withIncome, $result) {
                 if (config('propertyme.channel_manager_provider') !== 'hostex' || ! $target->hostex_property_id || ! $target->is_active) {
                     throw new HostexException('An active villa with a verified Hostex mapping is required.');
                 }
@@ -68,7 +75,7 @@ class HostexAllocationService
                 }
                 $platforms = BookingPlatform::pluck('id', 'slug')->all();
 
-                return DB::transaction(function () use ($target, $sourceId, $apply, $rows, $codes, $sourceVillas, $sourceStays, $platforms, $archiveIcalIds, $result) {
+                return DB::transaction(function () use ($target, $sourceId, $apply, $rows, $codes, $sourceVillas, $sourceStays, $platforms, $archiveIcalIds, $withIncome, $result) {
                     $villas = Villa::withTrashed()->whereIn('id', $sourceVillas->keys())->orderBy('id')->lockForUpdate()->get()->keyBy('id');
                     $current = $villas->get($target->id);
                     if (! $current || $current->trashed() || ! $current->is_active
@@ -139,12 +146,13 @@ class HostexAllocationService
                         $slug = $this->platformSlug($row['channel_type'] ?? '');
                         $ref = $this->reference($row);
                         $incomes = Income::withTrashed()->where(function ($query) use ($booking, $current) {
-                            $query->where('booking_id', $booking->id);
+                            $query->where('booking_id', $booking->id)->orWhere('hostex_stay_code', $booking->hostex_stay_code);
                             if ($booking->booking_ref) {
                                 $query->orWhere(fn ($q) => $q->whereIn('villa_id', [$booking->villa_id, $current->id])
                                     ->where('platform_id', $booking->platform_id)->where('booking_ref', $booking->booking_ref));
                             }
-                        })->count();
+                        })->lockForUpdate()->get();
+                        $incomeProblem = $withIncome ? $this->incomeProblem($booking, $current, $incomes) : null;
                         $uidCollision = filled($booking->ical_uid) && Booking::withTrashed()->where('villa_id', $current->id)
                             ->whereKeyNot($booking->id)->where('ical_uid', $booking->ical_uid)->exists();
                         $duplicate = Booking::withTrashed()->where('villa_id', $current->id)->whereKeyNot($booking->id)
@@ -170,7 +178,8 @@ class HostexAllocationService
                             ! $source || $source->trashed() || ! $source->hostex_property_id => 'Source villa is deleted or has no verified Hostex mapping.',
                             ! array_key_exists($source->id, $sourceStays) => 'The source Hostex property could not be verified.',
                             isset($sourceStays[$source->id][$row['stay_code']]) => 'Stay still appears in the source Hostex property.',
-                            $incomes > 0 => 'Linked or matching income exists; review financial allocation first.',
+                            $incomes->isNotEmpty() && ! $withIncome => 'Linked or matching income exists; review financial allocation first.',
+                            $incomeProblem !== null => $incomeProblem,
                             $uidCollision => 'The target villa already has this iCal UID, including archives. Manual review required.',
                             $duplicate => 'The target villa already has a matching reference, legacy dates or iCal identity.',
                             ! isset($platforms[$slug]) || $booking->platform_id !== $platforms[$slug]
@@ -182,11 +191,11 @@ class HostexAllocationService
                         $result['entries'][] = [
                             'booking_id' => $booking->id, 'from_villa' => $booking->villa_id, 'to_villa' => $current->id,
                             'check_in' => $booking->check_in->toDateString(), 'check_out' => $booking->check_out->toDateString(),
-                            'incomes' => $incomes, 'reason' => $reason,
+                            'incomes' => $incomes->count(), 'reason' => $reason,
                         ];
                         $result[$reason === null ? 'eligible' : 'conflicts']++;
                         if ($reason === null) {
-                            $moves[] = $booking;
+                            $moves[] = [$booking, $withIncome ? $incomes : collect()];
                         }
                     }
                     if ($apply && $result['conflicts']) {
@@ -201,8 +210,12 @@ class HostexAllocationService
                                 $result['archived']++;
                             }
                         }
-                        foreach ($moves as $booking) {
+                        foreach ($moves as [$booking, $incomes]) {
                             $booking->forceFill(['villa_id' => $current->id])->save();
+                            foreach ($incomes as $income) {
+                                $this->moveIncome($income, $current);
+                                $result['incomes_moved']++;
+                            }
                             $result['moved']++;
                         }
                     }
@@ -216,6 +229,45 @@ class HostexAllocationService
 
             return $result;
         }
+    }
+
+    /** Only the stay's own automatic Hostex income, in unlocked months, can follow the booking. */
+    private function incomeProblem(Booking $booking, Villa $target, $incomes): ?string
+    {
+        foreach ($incomes as $income) {
+            if (! $income->isFromHostex() || $income->hostex_stay_code !== $booking->hostex_stay_code
+                || $income->booking_id !== $booking->id || $income->villa_id !== $booking->villa_id) {
+                return 'Income is manual or not tied to this exact stay; review financial allocation first.';
+            }
+            if (MonthlyReport::isLocked($booking->villa_id, $income->payment_date) || MonthlyReport::isLocked($target->id, $income->payment_date)) {
+                return 'A final monthly report covers this income; unlock it before moving.';
+            }
+            if ($this->targetFee($target, $income)[1] === FeeBasis::Custom) {
+                return 'The target villa uses a custom fee basis; record this income manually.';
+            }
+        }
+
+        return null;
+    }
+
+    /** @return array{0: string, 1: FeeBasis} */
+    private function targetFee(Villa $target, Income $income): array
+    {
+        $history = $target->feeOn($income->payment_date);
+
+        return [(string) ($history?->fee_percentage ?? $target->fee_percentage), $history?->fee_basis ?? $target->fee_basis];
+    }
+
+    /** Keeps the income's amounts, ID, stay identity and archive state; only villa and fee snapshot change. */
+    private function moveIncome(Income $income, Villa $target): void
+    {
+        [$percentage, $basis] = $this->targetFee($target, $income);
+        $line = FinanceCalculator::incomeLine($income->gross_amount, $income->platform_fee, $income->other_deduction,
+            $income->is_net_of_platform, $percentage, $basis);
+        $income->forceFill([
+            'villa_id' => $target->id, 'fee_percentage' => $percentage, 'fee_basis' => $basis,
+            'net_revenue' => $line['net_revenue'], 'fee_base_amount' => $line['fee_base_amount'], 'fee_amount' => $line['fee_amount'],
+        ])->save();
     }
 
     private function platformSlug(string $channel): string

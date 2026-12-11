@@ -14,7 +14,8 @@ class ReallocateHostexCommand extends Command
         {--from= : First check-in date}
         {--to= : Last check-in date}
         {--archive-ical=* : Explicit target-villa iCal booking IDs to archive; repeat for multiple IDs}
-        {--apply : Move verified Hostex bookings without income; default is preview only}';
+        {--with-income : Also move each stay\'s own automatic Hostex income and apply the target villa\'s fee}
+        {--apply : Move verified Hostex bookings; default is preview only}';
 
     protected $description = 'Preview or correct Hostex booking allocations after splitting properties; never move income records';
 
@@ -45,12 +46,15 @@ class ReallocateHostexCommand extends Command
         $failed = false;
         foreach ($villas as $villa) {
             $this->info("Target villa #{$villa->id}; Hostex property {$villa->hostex_property_id}.");
-            $result = $allocations->reconcile($villa, $sourceId === null ? null : (int) $sourceId, $apply, $this->option('from'), $this->option('to'), array_map('intval', $archiveIds));
+            $result = $allocations->reconcile($villa, $sourceId === null ? null : (int) $sourceId, $apply, $this->option('from'), $this->option('to'), array_map('intval', $archiveIds), (bool) $this->option('with-income'));
             $this->table(['Booking ID', 'Current villa', 'Target villa', 'Dates', 'Income records', 'Result'], array_map(fn ($entry) => [
                 $entry['booking_id'], $entry['from_villa'], $entry['to_villa'],
                 $entry['check_in'].' / '.$entry['check_out'], $entry['incomes'], $entry['reason'] ?? 'Verified move',
             ], $result['entries']));
             $this->info("{$result['eligible']} eligible; {$result['conflicts']} conflicts; {$result['moved']} moved.");
+            if ($this->option('with-income')) {
+                $this->line("{$result['incomes_moved']} automatic income records moved with the target villa's fee.");
+            }
             if ($result['archives']) {
                 $this->table(['iCal booking ID', 'Villa', 'Hostex booking ID', 'Notes retained', 'Price retained', 'Action'], array_map(fn ($archive) => [
                     $archive['booking_id'], $archive['villa_id'], $archive['hostex_booking_id'],
@@ -68,7 +72,9 @@ class ReallocateHostexCommand extends Command
             $this->line('Preview only. No booking, villa, sync status or income records changed.');
             $this->line('To apply a reviewed plan with zero conflicts, specify --villa=TARGET_ID --from-villa=SOURCE_ID --apply.');
         } else {
-            $this->line('Booking IDs, notes, prices and existing fields retained. No income records or OTA settings changed.');
+            $this->line($this->option('with-income')
+                ? 'Booking IDs, notes, prices and income amounts retained; moved incomes use the target villa fee. No OTA settings changed.'
+                : 'Booking IDs, notes, prices and existing fields retained. No income records or OTA settings changed.');
             if (! $failed) {
                 $this->line("Next: php artisan propertyme:hostex-sync --villa={$targetId}");
             }

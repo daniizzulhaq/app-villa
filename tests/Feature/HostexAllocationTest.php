@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Enums\FeeBasis;
+use App\Enums\ReportStatus;
 use App\Models\Booking;
 use App\Models\BookingPlatform;
 use App\Models\Income;
+use App\Models\MonthlyReport;
 use App\Models\Villa;
 use App\Services\HostexAllocationService;
 use App\Services\HostexSyncService;
@@ -450,6 +453,81 @@ class HostexAllocationTest extends TestCase
         $this->assertStringContainsString('Disable', $result['error']);
         $this->assertSame(0, $result['moved']);
         $this->assertSame($this->source->id, $booking->fresh()->villa_id);
+    }
+
+    private function automaticIncome(Booking $booking): Income
+    {
+        $income = Income::create([
+            'booking_id' => $booking->id, 'villa_id' => $booking->villa_id, 'platform_id' => $booking->platform_id,
+            'booking_ref' => $booking->booking_ref, 'payment_date' => '2026-12-01', 'gross_amount' => 700000,
+            'platform_fee' => 21000, 'other_deduction' => 0, 'is_net_of_platform' => false, 'net_revenue' => 679000,
+            'fee_percentage' => 15, 'fee_basis' => FeeBasis::NetOfPlatform, 'fee_base_amount' => 679000, 'fee_amount' => 101850,
+        ]);
+        $income->forceFill(['hostex_stay_code' => $booking->hostex_stay_code, 'hostex_date_basis' => 'check_in'])->save();
+
+        return $income->fresh();
+    }
+
+    private function withIncomeArgs(bool $apply = false): array
+    {
+        return $this->args(['--from-villa' => $this->source->id, '--with-income' => true, '--apply' => $apply]);
+    }
+
+    public function test_with_income_previews_then_moves_automatic_income_with_the_target_fee(): void
+    {
+        $this->target->forceFill(['fee_percentage' => 18])->save();
+        $booking = $this->booking();
+        $booking->forceFill(['hostex_rate_amount' => 700000, 'hostex_rate_currency' => 'IDR',
+            'hostex_commission_amount' => 21000, 'hostex_commission_currency' => 'IDR'])->save();
+        $income = $this->automaticIncome($booking);
+        $this->remote[502] = [$this->row()];
+
+        $this->artisan('propertyme:hostex-reallocate', $this->withIncomeArgs())
+            ->expectsOutputToContain('1 eligible; 0 conflicts; 0 moved.')
+            ->expectsOutputToContain('0 automatic income records moved')->assertSuccessful();
+        $this->assertSame($this->source->id, $booking->fresh()->villa_id);
+        $this->assertSame($this->source->id, $income->fresh()->villa_id);
+
+        $this->artisan('propertyme:hostex-reallocate', $this->withIncomeArgs(true))
+            ->expectsOutputToContain('1 eligible; 0 conflicts; 1 moved.')
+            ->expectsOutputToContain('1 automatic income records moved')->assertSuccessful();
+        $moved = $income->fresh();
+        $this->assertSame($this->target->id, $booking->fresh()->villa_id);
+        $this->assertSame($this->target->id, $moved->villa_id);
+        $this->assertSame('700000.00', $moved->gross_amount);
+        $this->assertSame('679000.00', $moved->net_revenue);
+        $this->assertSame('18.00', $moved->fee_percentage);
+        $this->assertSame('122220.00', $moved->fee_amount);
+        $this->assertSame('2026-12-01', $moved->payment_date->toDateString());
+        $this->assertDatabaseCount('incomes', 1);
+
+        config(['services.hostex.auto_income_enabled' => true, 'services.hostex.income_date_basis' => 'check_in']);
+        $sync = app(HostexSyncService::class)->syncVilla($this->target->fresh(), '2026-11-01', '2027-01-01');
+        $this->assertNull($sync['error']);
+        $this->assertNull($booking->fresh()->hostex_income_error);
+        $this->assertSame('122220.00', $income->fresh()->fee_amount);
+        $this->assertDatabaseCount('incomes', 1);
+    }
+
+    public function test_with_income_refuses_manual_income_and_final_reports(): void
+    {
+        $booking = $this->booking();
+        $manual = $this->income($booking);
+        $this->remote[502] = [$this->row()];
+        $this->artisan('propertyme:hostex-reallocate', $this->withIncomeArgs(true))
+            ->expectsOutputToContain('0 eligible; 1 conflicts; 0 moved.')
+            ->expectsOutputToContain('Income is manual')->assertFailed();
+        $this->assertSame($this->source->id, $booking->fresh()->villa_id);
+        $this->assertSame($this->source->id, $manual->fresh()->villa_id);
+
+        $manual->forceDelete();
+        $auto = $this->automaticIncome($booking);
+        MonthlyReport::create(['villa_id' => $this->source->id, 'year' => 2026, 'month' => 12, 'status' => ReportStatus::Final]);
+        $this->artisan('propertyme:hostex-reallocate', $this->withIncomeArgs(true))
+            ->expectsOutputToContain('final monthly report')->assertFailed();
+        $this->assertSame($this->source->id, $booking->fresh()->villa_id);
+        $this->assertSame('15.00', $auto->fresh()->fee_percentage);
+        $this->assertSame($this->source->id, $auto->fresh()->villa_id);
     }
 
     public function test_api_errors_are_sanitized_and_leave_local_records_unchanged(): void

@@ -154,6 +154,25 @@ seluruh penerapan untuk villa itu dibatalkan. Jika ada konflik, kirim hasil
 pratinjau untuk pemeriksaan; jangan menghapus booking atau memindahkannya lewat
 SQL massal.
 
+### Booking yang sudah punya pemasukan otomatis: `--with-income`
+
+Jika pratinjau menolak booking dengan alasan `Linked or matching income exists`
+dan pemasukannya adalah pemasukan otomatis Hostex (contoh: 12 booking Balibiza 3,
+villa hosting **#3**, Hostex `12865193`, yang tercatat di Avora **#2**), pindahkan
+booking beserta pemasukannya:
+
+```bash
+php artisan propertyme:hostex-reallocate --villa=3 --from-villa=2 --with-income
+php artisan propertyme:hostex-reallocate --villa=3 --from-villa=2 --with-income --apply
+php artisan propertyme:hostex-sync --villa=3
+```
+
+ID dan nominal pemasukan tetap; hanya villa dan fee yang diganti dengan fee villa
+tujuan (riwayat fee pada tanggal pencatatan, atau fee villa saat ini bila belum
+ada riwayat). Pemasukan manual, pemasukan yang tidak terkait persis dengan stay
+tersebut, laporan bulanan final di villa asal/tujuan, atau fee basis custom
+ditolak sebagai konflik dan seluruh penerapan dibatalkan.
+
 ### Bentrok dengan booking iCal lama: arsipkan secara terbatas
 
 Untuk kasus Daluca di hosting, pratinjau menemukan booking Hostex **#71** masih
